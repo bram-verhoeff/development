@@ -1,113 +1,99 @@
-<!DOCTYPE html>
-<html lang="nl-NL">
+<!doctype html>
+<html lang="nl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agevo // Bram Verhoeff</title>
-  <meta name="description" content="Agevo development testserver van Bram Verhoeff.">
-  <meta name="author" content="Bram Verhoeff">
-  <meta name="robots" content="noindex, nofollow">
-
-  <!-- Google Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
-
-  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
-  <link rel="alternate icon" href="assets/logo.png">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SharePoint Oefentool</title>
+  <meta name="description" content="Leer stap voor stap werken met SharePoint in een veilige oefenomgeving. Speciaal gemaakt voor beginners.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-
-  <!-- Top Header -->
-  <header class="header">
-    <div class="container header-inner">
-      <div class="brand">
-        <a href="./" class="brand-link" title="AgevoDev">
-          <picture>
-            <source srcset="assets/logo.svg" type="image/svg+xml">
-            <img src="assets/logo.png" alt="AgevoDev Software Development" class="brand-logo" height="38">
-          </picture>
-        </a>
-        <div class="brand-sub-badge">
-          <span class="brand-author">Bram Verhoeff</span>
-        </div>
-      </div>
-      <div class="server-status">
-        <span class="status-dot"></span>
-        <span>Testserver Actief</span>
-      </div>
+  <header class="app-bar">
+    <button class="app-title" data-home type="button">
+      <span class="app-logo" aria-hidden="true">🎓</span>
+      <span>SharePoint Oefentool</span>
+    </button>
+    <div class="text-size" role="group" aria-label="Tekstgrootte">
+      <span class="text-size-label">Tekstgrootte:</span>
+      <button type="button" data-size="1" aria-label="Normale tekst">A</button>
+      <button type="button" data-size="2" aria-label="Grotere tekst">A+</button>
+      <button type="button" data-size="3" aria-label="Heel grote tekst">A++</button>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="main-content">
-    <div class="container">
-      
-      <!-- Intro / Title -->
-      <div class="title-area">
-        <h1 class="page-title">Git Branches</h1>
-        <p class="page-subtitle">Kies een branch om het bijbehorende testproduct te openen:</p>
+  <!-- ============ STARTSCHERM ============ -->
+  <main id="home" class="home">
+    <section class="hero">
+      <h1>Leer werken met SharePoint</h1>
+      <p class="hero-sub">Stap voor stap, in je eigen tempo.<br><strong>Je kunt hier niets kapotmaken.</strong> Alles is nep en alleen om te oefenen.</p>
+    </section>
+
+    <section class="howto" aria-labelledby="howto-title">
+      <h2 id="howto-title">Zo werkt het</h2>
+      <ol class="howto-steps">
+        <li><span class="howto-num">1</span><span>Kies hieronder een les. Begin het liefst bij les 1.</span></li>
+        <li><span class="howto-num">2</span><span>Lees de opdracht in het <mark>gele vak</mark>.</span></li>
+        <li><span class="howto-num">3</span><span>Doe wat er staat in het oefenscherm.</span></li>
+        <li><span class="howto-num">4</span><span>Weet je het niet? Klik op <strong>💡 Laat zien waar</strong>.</span></li>
+      </ol>
+    </section>
+
+    <section aria-labelledby="lessons-title">
+      <div class="lessons-head">
+        <h2 id="lessons-title">De lessen</h2>
+        <p id="progress-text" class="progress-text"></p>
       </div>
+      <div class="progress-bar" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+      <div id="cards" class="cards"></div>
+    </section>
 
-      <!-- Branches Grid -->
-      <div class="branches-grid" id="branches-container">
-        <!-- Dynamically loaded via main.js -->
-        <div class="loading">Bezig met laden van branches...</div>
-      </div>
+    <section class="info-grid">
+      <details class="info-box" open>
+        <summary>Wat is SharePoint eigenlijk?</summary>
+        <p>SharePoint is een plek op internet waar je met je collega's <strong>bestanden bewaart en deelt</strong>.</p>
+        <p>Zie het als een <strong>gedeelde archiefkast</strong>. Iedereen van je team kan erbij, waar je ook bent: op kantoor, thuis of onderweg.</p>
+        <p>Je opent SharePoint gewoon in je internetbrowser (zoals Edge of Chrome). Je hoeft niets te installeren.</p>
+      </details>
 
-      <!-- Custom Project Call to Action -->
-      <section class="cta-card">
-        <div class="cta-text">
-          <div class="cta-pill">
-            <span class="cta-pill-dot"></span>
-            <span>Maatwerk Software &amp; Web</span>
-          </div>
-          <h2 class="cta-heading">Een eigen website of programma laten bouwen?</h2>
-          <p class="cta-sub">
-            Wil je ook een moderne website, webapplicatie of software op maat laten maken? Vraag vrijblijvend een offerte of kennismaking aan via <strong>agevodev.nl</strong>.
-          </p>
-        </div>
-        <div class="cta-action">
-          <a href="https://agevodev.nl" target="_blank" rel="noopener noreferrer" class="cta-btn">
-            <span>Aanvragen op agevodev.nl</span>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <path d="M7 17L17 7"></path>
-              <path d="M7 7h10v10"></path>
-            </svg>
-          </a>
-        </div>
-      </section>
+      <details class="info-box">
+        <summary>Moeilijke woorden uitgelegd</summary>
+        <dl class="glossary">
+          <dt>Site</dt><dd>De plek van je team in SharePoint. Bijvoorbeeld "Team Kantoor".</dd>
+          <dt>Documenten</dt><dd>De lijst met alle bestanden van de site. Heet ook wel "bibliotheek".</dd>
+          <dt>Map</dt><dd>Een soort lade waar je bestanden in stopt, zodat het overzichtelijk blijft.</dd>
+          <dt>Uploaden</dt><dd>Een bestand van je eigen computer op SharePoint zetten.</dd>
+          <dt>Downloaden</dt><dd>Een bestand van SharePoint naar je eigen computer halen.</dd>
+          <dt>Delen</dt><dd>Iemand anders toegang geven tot een bestand. Diegene krijgt een e-mail met een link.</dd>
+          <dt>Link</dt><dd>Een adres waarop je klikt om iets te openen.</dd>
+          <dt>Selecteren</dt><dd>Een bestand aanwijzen door op het rondje ervoor te klikken. Daarna kun je er iets mee doen.</dd>
+          <dt>Prullenbak</dt><dd>Hier komen verwijderde bestanden. Je kunt ze nog terughalen.</dd>
+          <dt>OneDrive</dt><dd>Lijkt op SharePoint, maar is voor je <em>eigen</em> bestanden. SharePoint is voor het <em>team</em>.</dd>
+        </dl>
+      </details>
 
-    </div>
+      <details class="info-box">
+        <summary>Ziet het er op mijn werk anders uit?</summary>
+        <p>Een beetje wel. De echte SharePoint van je werk kan andere kleuren, een andere naam en wat extra knoppen hebben.</p>
+        <p>Maar de <strong>belangrijkste knoppen heten hetzelfde</strong>: Nieuw, Uploaden, Delen, Verplaatsen naar en Verwijderen. Wat je hier leert, kun je dus echt gebruiken.</p>
+      </details>
+    </section>
+
+    <footer class="home-footer">
+      <button type="button" class="btn btn-quiet" id="reset-progress">Voortgang wissen en opnieuw beginnen</button>
+    </footer>
   </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="container footer-inner">
-      <div class="footer-brand-info">
-        <span>&copy; 2026 <strong>Agevo</strong> &bull; Bram Verhoeff</span>
-        <span class="footer-divider">&bull;</span>
-        <span class="footer-kvk font-mono">KvK: <strong>42160840</strong></span>
-      </div>
-
-      <div class="footer-contact-links">
-        <a href="https://agevodev.nl" target="_blank" rel="noopener noreferrer" class="footer-link">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
-          <span>agevodev.nl</span>
-        </a>
-        <a href="mailto:info@agevodev.nl" class="footer-link">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
-          <span>info@agevodev.nl</span>
-        </a>
-        <a href="https://instagram.com/agevodev" target="_blank" rel="noopener noreferrer" class="footer-link">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>
-          <span>@agevodev</span>
-        </a>
-      </div>
+  <!-- ============ LESSCHERM ============ -->
+  <section id="lesson" class="lesson" hidden>
+    <aside id="coach" class="coach" aria-label="Opdracht"></aside>
+    <div class="sim-wrap">
+      <div class="sim-label"><span aria-hidden="true">🧪</span> Oefenscherm: hier mag je alles uitproberen</div>
+      <div id="sim" class="sim"></div>
     </div>
-  </footer>
+  </section>
 
-  <script src="main.js"></script>
+  <div id="modal" class="modal" hidden></div>
+
+  <script src="app.js"></script>
 </body>
 </html>
