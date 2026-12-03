@@ -1,6 +1,19 @@
 {
   "branches": [
     {
+      "branch": "SharePointOefentool",
+      "commit": "ed2c67e",
+      "subject": "feat: SharePoint Oefentool voor beginners",
+      "dateIso": "2026-12-03 12:00:00 +0100",
+      "dateRelative": "zojuist",
+      "title": "SharePoint Oefentool | Leer SharePoint stap voor stap",
+      "description": "Veilige oefenomgeving met 8 begeleide lessen voor beginners: bestanden openen, mappen maken, uploaden, zoeken, delen en de prullenbak. Werkt ook op de telefoon.",
+      "hasIndex": true,
+      "isMain": false,
+      "url": "./branches/SharePointOefentool/",
+      "status": "ONLINE"
+    },
+    {
       "branch": "ContentRoom",
       "commit": "HEAD",
       "subject": "feat: PostPilot online - AI-content per merk, kalender en social koppelingen",
