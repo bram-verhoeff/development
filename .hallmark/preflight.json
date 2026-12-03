@@ -1,0 +1,1 @@
+{ "scanned": "2026-12-03", "findings": { "fonts": "none (site files removed)", "palette": "brand spec: #419099 teal", "motion": "none", "spacing": "none", "framework": "vanilla static, node server.js" }, "preserve": ["brand teal #419099 as anchor", "own photos and logo in assets/"], "introduce": ["shape", "theme", "gates", "3D scene", "slots"] }

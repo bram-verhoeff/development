@@ -1,0 +1,4 @@
+Texturen en HDRI's: Poly Haven (polyhaven.com), CC0 / publiek domein.
+- kloofendal_48d_partly_cloudy_puresky (Greg Zaal)
+- belfast_sunset_puresky
+- sand_01, wood_floor_deck, weathered_brown_planks, rough_wood, factory_wall
