@@ -3,8 +3,8 @@
  * axes: light/display-condensed/chromatic-teal (brand spec) · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P2 H2 E2 S3 R2 V2 · weakest: E (no real menu items or prices given), menu rows use the live Food page's own words only */
 /* waive 3D scroll motion: the user asked for a scroll-driven 3D orbit; theme says no motion on scroll, the user's words win. Static poster + full text with reduced motion or no WebGL */
-@import url("./tokens.css");
-@import url("./base.css");
+@import url("./tokens.css?v=2");
+@import url("./base.css?v=2");
 
 :root {
   --bar-height: 72px;
