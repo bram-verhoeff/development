@@ -14,6 +14,7 @@ from pydantic import BaseModel, field_validator
 
 from app.config import Settings, get_settings
 from app.models import Brand, Platform
+from app.schemas import BrandSuggestion
 from app.services.ai import prompts
 
 
@@ -95,12 +96,18 @@ class BaseWriter(ABC):
         """Stelt één vraag en geeft gevalideerde output terug, of gooit AIError."""
 
     def generate(
-        self, brand: Brand, platforms: list[Platform], count: int, source_text: str | None, instructions: str | None
+        self,
+        brand: Brand,
+        platforms: list[Platform],
+        count: int,
+        source_text: str | None,
+        instructions: str | None,
+        history: prompts.History | None = None,
     ) -> GenerationResult:
         system = prompts.load_prompt("system")
 
         def one(platform: Platform) -> tuple[Platform, Answer]:
-            prompt = prompts.generate_prompt(brand, platform, count, source_text, instructions)
+            prompt = prompts.generate_prompt(brand, platform, count, source_text, instructions, history)
             return platform, self._ask(system, prompt, DraftPosts)
 
         # Eén aanroep per platform, tegelijk: sneller en elke prompt blijft gericht
@@ -123,6 +130,11 @@ class BaseWriter(ABC):
         answer = self._ask(prompts.load_prompt("system"), prompt, DraftPost)
         usage = Usage(model=answer.model or self.model, input_tokens=answer.input_tokens, output_tokens=answer.output_tokens)
         return RegenerationResult(post=answer.output, usage=usage)
+
+    def suggest_brand(self, website_text: str) -> BrandSuggestion:
+        """Stelt een merkprofiel voor op basis van de tekst van de website."""
+        prompt = prompts.render(prompts.load_prompt("brand"), source=website_text)
+        return self._ask(prompts.load_prompt("brand_system"), prompt, BrandSuggestion).output
 
 
 def get_writer(settings: Settings = Depends(get_settings)) -> BaseWriter:

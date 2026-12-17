@@ -1,11 +1,11 @@
 {
   "app": {
     "name": "PostPilot",
-    "tagline": "Social content maken en inplannen per merk, met AI als copiloot"
+    "tagline": "Social posts maken, laten goedkeuren door je klant en inplannen, per merk en met AI als copiloot"
   },
   "privacy": {
     "title": "Privacybeleid",
-    "updated": "Laatst bijgewerkt: 26 oktober 2026",
+    "updated": "Laatst bijgewerkt: 17 december 2026",
     "intro": "PostPilot is een dienst van Agevo. In dit privacybeleid lees je welke gegevens we verwerken als je PostPilot gebruikt, waarom we dat doen en welke rechten je hebt.",
     "back": "Terug naar PostPilot",
     "sections": [
@@ -23,6 +23,8 @@
           "Merkgegevens die je zelf invult: naam, website, doelgroep, tone of voice, logo en voorbeeldteksten.",
           "Content: de posts, afbeeldingen en video's die je maakt, bewerkt, inplant of plaatst.",
           "Gekoppelde social-media-accounts: de naam, profielfoto en het account-ID van het account of de pagina die je koppelt (bijvoorbeeld LinkedIn, X, Facebook, Instagram of TikTok), en de toegangssleutels om namens jou te posten. Die sleutels slaan we versleuteld op.",
+          "Aanvraag voor toegang: je e-mailadres en wat voor gebruiker je bent, als je die op de website achterlaat.",
+          "Reacties van klanten: wat iemand via een goedkeuringslink goedkeurt of als opmerking achterlaat.",
           "Technische gegevens: logbestanden met bijvoorbeeld tijdstip en foutmeldingen, nodig om de dienst veilig en werkend te houden."
         ]
       },
@@ -32,7 +34,8 @@
           "Om je account en merken te beheren en je te laten inloggen.",
           "Om met AI posts, afbeeldingen en video's voor je merk te maken.",
           "Om posts op het moment dat jij kiest te plaatsen op de accounts en pagina's die je hebt gekoppeld.",
-          "Om storingen op te lossen en misbruik te voorkomen."
+          "Om storingen op te lossen en misbruik te voorkomen.",
+          "Om je te mailen als er plek is, als je toegang hebt aangevraagd."
         ],
         "paragraphs": [
           "We doen dit omdat het nodig is om de dienst te leveren die je gebruikt (uitvoering van de overeenkomst) en, voor beveiliging en logbestanden, omdat we daar een gerechtvaardigd belang bij hebben."
@@ -60,7 +63,8 @@
       {
         "heading": "Hoe lang we gegevens bewaren",
         "paragraphs": [
-          "We bewaren je gegevens zolang je een account hebt. Verwijder je een merk, post of koppeling, dan verwijderen we die gegevens ook. Wil je je hele account laten verwijderen? Mail ons, dan doen we dat binnen 30 dagen."
+          "We bewaren je gegevens zolang je een account hebt. Verwijder je een merk, post of koppeling, dan verwijderen we die gegevens ook. Wil je je hele account laten verwijderen? Mail ons, dan doen we dat binnen 30 dagen.",
+          "Heb je toegang aangevraagd en wil je niet meer op de lijst staan? Mail ons, dan verwijderen we je adres."
         ]
       },
       {
@@ -95,7 +99,8 @@
     "generate": "Genereren",
     "posts": "Posts",
     "calendar": "Kalender",
-    "logout": "Uitloggen"
+    "logout": "Uitloggen",
+    "week": "Weekplan"
   },
   "authHero": {
     "title": "Je social media op de",
@@ -123,7 +128,8 @@
       "inviteOnly": "Registreren kan alleen met een uitgenodigd e-mailadres.",
       "submit": "Account aanmaken",
       "checkEmail": "Bijna klaar! We hebben je een e-mail gestuurd. Klik op de link in die mail om je account te bevestigen.",
-      "toLogin": "Heb je al een account? Inloggen"
+      "toLogin": "Heb je al een account? Inloggen",
+      "noInvite": "Nog geen uitnodiging? Vraag toegang aan"
     },
     "forgot": {
       "title": "Wachtwoord vergeten",
@@ -190,6 +196,16 @@
     "usage": {
       "title": "AI-opdrachten vandaag",
       "body": "Genereren en herschrijven tellen mee. De teller loopt over de laatste 24 uur."
+    },
+    "attention": {
+      "title": "{count, plural, one {# post is niet geplaatst} other {# posts zijn niet geplaatst}}",
+      "overdue": "Had op {date} geplaatst moeten zijn. Automatisch plaatsen lijkt niet te draaien.",
+      "retry": "Nieuwe poging op {date}."
+    },
+    "feedback": {
+      "title": "Reacties van klanten",
+      "approved": "Goedgekeurd door de klant",
+      "changes": "Klant vraagt een aanpassing"
     }
   },
   "platforms": {
@@ -210,7 +226,8 @@
   "filters": {
     "all": "Alle",
     "brand": "Merk",
-    "allBrands": "Alle merken"
+    "allBrands": "Alle merken",
+    "published": "Geplaatst"
   },
   "posts": {
     "title": "Posts",
@@ -245,7 +262,9 @@
       "regenerated": "Nieuwe versie geschreven.",
       "restored": "Versie teruggezet.",
       "deleted": "Post verwijderd.",
-      "bulkDeleted": "{count, plural, one {# post verwijderd.} other {# posts verwijderd.}}"
+      "bulkDeleted": "{count, plural, one {# post verwijderd.} other {# posts verwijderd.}}",
+      "bulkApproved": "{count, plural, one {# post goedgekeurd.} other {# posts goedgekeurd.}}",
+      "moved": "Ingepland op {date}."
     },
     "editor": {
       "title": "Tekst",
@@ -258,7 +277,7 @@
       "saving": "Opslaan…",
       "save": "Wijzigingen opslaan",
       "preview": "Voorbeeld",
-      "previewMeta": "Gesponsord · zo ongeveer ziet je post eruit"
+      "previewMeta": "Zo ongeveer ziet je post eruit"
     },
     "warnings": {
       "too_long": "De post is langer dan de maximale {max} tekens van dit platform.",
@@ -285,7 +304,12 @@
       "showLess": "Minder tonen",
       "showAll": "Alle {count} versies tonen",
       "delete": "Post verwijderen",
-      "deleteConfirm": "Weet je zeker dat je deze post wilt verwijderen? Dit kan niet ongedaan worden gemaakt."
+      "deleteConfirm": "Weet je zeker dat je deze post wilt verwijderen? Dit kan niet ongedaan worden gemaakt.",
+      "publishedLocked": "Deze post staat online. Pas hem zo nodig aan op het platform zelf.",
+      "proposalHint": "Voorstel uit je weekplan. De post wordt pas geplaatst nadat je hem hebt goedgekeurd.",
+      "feedback": "Reactie van de klant",
+      "feedbackApproved": "Goedgekeurd",
+      "feedbackChanges": "Vraagt een aanpassing"
     },
     "quickLabels": {
       "shorter": "Korter",
@@ -307,7 +331,10 @@
       "generated": "Gegenereerd",
       "edited": "Bewerkt",
       "regenerated": "Herschreven"
-    }
+    },
+    "approveAll": "{count, plural, one {Concept goedkeuren} other {Alle # concepten goedkeuren}}",
+    "approveAllConfirm": "{count, plural, one {Dit concept} other {Deze # concepten}} goedkeuren? Posts met een datum worden op dat moment automatisch geplaatst.",
+    "proposal": "Voorstel: {date}"
   },
   "generate": {
     "title": "Posts genereren",
@@ -347,7 +374,7 @@
     }
   },
   "calendar": {
-    "description": "{count, plural, =0 {Nog niets ingepland deze maand.} one {# post ingepland.} other {# posts ingepland.}}",
+    "description": "{count, plural, =0 {Nog niets in de kalender deze maand.} one {# post in de kalender.} other {# posts in de kalender.}}",
     "previous": "Vorige maand",
     "next": "Volgende maand",
     "today": "Vandaag",
@@ -356,7 +383,10 @@
       "title": "Klaar om in te plannen",
       "body": "Goedgekeurde posts zonder datum.",
       "empty": "Geen goedgekeurde posts zonder datum."
-    }
+    },
+    "dragHint": "Sleep een post naar een dag om hem in te plannen. De tijd kun je daarna aanpassen.",
+    "proposal": "Voorstel, nog niet goedgekeurd",
+    "published": "Geplaatst"
   },
   "brands": {
     "title": "Merken",
@@ -402,7 +432,9 @@
       "create": "Merk aanmaken",
       "save": "Opslaan",
       "saving": "Opslaan…",
-      "cancel": "Annuleren"
+      "cancel": "Annuleren",
+      "examples": "Voorbeeldposts",
+      "examplesHint": "Plak een paar posts waar je tevreden over bent. PostPilot neemt de schrijfstijl over, niet de inhoud."
     },
     "languages": {
       "nl": "Nederlands",
@@ -412,6 +444,13 @@
       "button": "Verwijderen",
       "busy": "Verwijderen…",
       "confirm": "Weet je zeker dat je \"{name}\" wilt verwijderen? Alle posts van dit merk worden ook verwijderd. Dit kan niet ongedaan worden gemaakt."
+    },
+    "suggest": {
+      "title": "Vul het profiel in vanaf je website",
+      "body": "PostPilot leest de pagina en doet een voorstel voor de lege velden. Controleer het voordat je opslaat.",
+      "button": "Voorstel maken",
+      "busy": "Website lezen…",
+      "done": "Voorstel ingevuld. Loop het even na."
     }
   },
   "errors": {
@@ -467,7 +506,7 @@
     "too_long": "De post is te lang voor dit platform.",
     "too_many_hashtags": "De post heeft te veel hashtags voor dit platform.",
     "no_facebook_page": "Er is geen Facebook-pagina gevonden die je beheert. Koppel een account dat een pagina beheert.",
-    "media_required": "Dit platform accepteert alleen posts met een afbeelding of video.",
+    "media_required": "Instagram accepteert alleen posts met een afbeelding of video. Voeg die eerst toe.",
     "platform_payment_required": "X vraagt betaling voor API-gebruik. Vul tegoed aan in je X-ontwikkelaarsaccount.",
     "ai_billing_required": "Afbeeldingen en video's zitten niet in het gratis plan van Google. Zet betaald gebruik aan in Google AI Studio (Billing) en probeer het opnieuw.",
     "video_limit_reached": "Je daglimiet voor video's is bereikt. Probeer het morgen opnieuw.",
@@ -475,7 +514,23 @@
     "media_failed": "Het maken is mislukt. Probeer het opnieuw, eventueel met andere instructies.",
     "page_not_available": "Deze bedrijfspagina is niet (meer) gekoppeld. Kies een andere of koppel je LinkedIn-pagina's opnieuw.",
     "no_linkedin_page": "Je beheert geen LinkedIn-bedrijfspagina waarop je mag posten.",
-    "publish_as_linkedin_only": "Kiezen tussen profiel en pagina kan alleen bij LinkedIn-posts."
+    "publish_as_linkedin_only": "Kiezen tussen profiel en pagina kan alleen bij LinkedIn-posts.",
+    "media_pending": "De video wordt nog gemaakt. De post wacht daarop.",
+    "media_processing": "Het platform is nog bezig met het verwerken van het beeld. Probeer het over een paar minuten opnieuw.",
+    "media_unavailable": "Het beeld bij deze post kon niet worden opgehaald. Probeer het later opnieuw.",
+    "media_rejected": "Het platform accepteert dit beeld niet. Probeer een andere afbeelding of video.",
+    "media_format": "Instagram accepteert dit bestandstype niet. Maak of upload de afbeelding opnieuw.",
+    "media_aspect_ratio": "Instagram accepteert deze beeldverhouding niet. Gebruik een afbeelding tussen staand 4:5 en liggend 1,91:1.",
+    "manual_only": "PostPilot kan hier nog niet zelf plaatsen. Kopieer de tekst en plaats de post zelf.",
+    "reconnect_for_media": "X staat nog geen beeld toe via deze koppeling. Koppel X opnieuw om afbeeldingen en video's mee te sturen.",
+    "image_too_large": "De afbeelding is te groot. Kies een kleiner bestand.",
+    "image_invalid_type": "Deze afbeelding kan niet gelezen worden. Gebruik PNG, JPG of WebP.",
+    "week_already_started": "Deze week is al begonnen. Kies een latere week.",
+    "link_not_found": "Deze link is verlopen of ingetrokken.",
+    "already_reviewed": "Deze post is al goedgekeurd.",
+    "post_changed": "Deze post is intussen aangepast. Bekijk de nieuwe versie en beoordeel hem opnieuw.",
+    "too_much_feedback": "Via deze link zijn te veel reacties verstuurd. Vraag om een nieuwe link.",
+    "waitlist_busy": "Er komen nu veel aanmeldingen binnen. Probeer het morgen opnieuw."
   },
   "connections": {
     "title": "Koppelingen",
@@ -520,19 +575,23 @@
     "connect": "{platform} koppelen",
     "expired": "De koppeling met {platform} is verlopen. Koppel opnieuw om te kunnen plaatsen.",
     "reconnect": "{platform} opnieuw koppelen",
-    "notYet": "Automatisch plaatsen op {platform} volgt later. Kopieer de tekst voorlopig zelf.",
     "lastError": "Vorige poging mislukt: {error}",
     "autoAt": "Wordt automatisch geplaatst op {date}.",
     "retryAt": "Automatisch plaatsen lukte nog niet. Nieuwe poging op {date}.",
-    "mediaRequired": "{platform} accepteert alleen posts met een afbeelding of video. Maak hiernaast beeld en download het om zelf te plaatsen; automatisch plaatsen op {platform} volgt.",
+    "mediaRequired": "Instagram accepteert alleen posts met beeld. Maak of upload hiernaast een afbeelding of video.",
     "publishAs": "Plaatsen als",
     "ownProfileNamed": "{name} (eigen profiel)",
     "ownProfileMissing": "Eigen profiel (niet gekoppeld)",
-    "connectPages": "Bedrijfspagina's koppelen"
+    "connectPages": "Bedrijfspagina's koppelen",
+    "manual": "PostPilot plaatst nog niet zelf op {platform}. Kopieer de tekst, download het beeld en plaats de post zelf.",
+    "withImage": "De nieuwste afbeelding gaat mee.",
+    "withVideo": "De nieuwste video gaat mee.",
+    "withPending": "De video wordt nog gemaakt; de post wacht daarop.",
+    "textOnly": "Alleen tekst, zonder beeld."
   },
   "media": {
     "title": "Beeld & video",
-    "description": "Laat een afbeelding of korte video maken die bij deze post en het merk past.",
+    "description": "Laat een afbeelding of korte video maken, of gebruik je eigen foto. De nieuwste gaat mee met de post.",
     "placeholder": "Extra wensen (optioneel), bijv. close-up van een cappuccino op een houten tafel",
     "image": "Genereer afbeelding",
     "imageBusy": "Afbeelding maken…",
@@ -545,7 +604,7 @@
     "videoReady": "Je video is klaar!",
     "videoFailed": "De video kon niet gemaakt worden.",
     "failed": "Maken mislukt",
-    "altImage": "Gegenereerde afbeelding bij de post",
+    "altImage": "Afbeelding bij de post",
     "download": "Downloaden",
     "delete": "Verwijderen",
     "deleteConfirm": "Deze afbeelding of video verwijderen?",
@@ -560,23 +619,31 @@
       "illustration": "Kleurrijke, moderne illustratie.",
       "flatlay": "Flatlay van bovenaf.",
       "people": "Met mensen in beeld (niet herkenbaar)."
-    }
+    },
+    "upload": "Eigen foto",
+    "uploadBusy": "Uploaden…",
+    "uploaded": "Foto toegevoegd!",
+    "attached": "Gaat mee"
   },
   "landing": {
-    "metaTitle": "Social media op de automatische piloot",
+    "metaTitle": "Social media voor al je klanten, op de automatische piloot",
     "nav": {
       "features": "Functies",
       "how": "Zo werkt het",
-      "login": "Inloggen"
+      "login": "Inloggen",
+      "examples": "Voorbeelden",
+      "faq": "Vragen",
+      "access": "Vraag toegang aan"
     },
     "hero": {
-      "eyebrow": "AI-contentplanner voor merken",
+      "eyebrow": "Voor social-mediafreelancers en kleine bureaus",
       "title": "Je social media op de",
       "titleAccent": "automatische piloot.",
-      "body": "Leg je merk één keer vast. PostPilot schrijft posts die klinken als jij, jij keurt ze goed en plant ze in, voor elk platform tegelijk.",
-      "primary": "Inloggen",
-      "secondary": "Account aanmaken",
-      "invite": "PostPilot is nu alleen op uitnodiging beschikbaar."
+      "body": "PostPilot schrijft per klant posts in de juiste stem. Je klant keurt ze goed via een link, zonder account. Daarna gaan ze vanzelf online op het moment dat jij kiest.",
+      "primary": "Vraag toegang aan",
+      "secondary": "Bekijk voorbeelden",
+      "invite": "PostPilot is nu op uitnodiging. Heb je er al een?",
+      "inviteLink": "Maak je account aan"
     },
     "mockup": {
       "brand": "Bakkerij De Molen",
@@ -587,34 +654,34 @@
       "scheduled": "Ingepland · di 09:30",
       "writing": "PostPilot schrijft…"
     },
-    "platforms": "Eén plek voor al je kanalen",
+    "platforms": "Schrijft voor al je kanalen",
     "features": {
-      "title": "Alles wat je nodig hebt om consistent te posten",
-      "subtitle": "Van idee tot ingeplande post, zonder te schakelen tussen tien tabbladen.",
+      "title": "Van idee tot geplaatste post",
+      "subtitle": "Alles per klant op één plek, zonder heen en weer te mailen.",
       "items": [
         {
-          "title": "Jouw merkstem",
-          "body": "Leg tone of voice, doelgroep en kleuren per merk vast. Elke post klinkt als jij."
+          "title": "Een eigen stem per klant",
+          "body": "Leg toon, doelgroep en voorbeeldposts per merk vast. PostPilot kan een eerste profiel maken vanaf de website."
         },
         {
-          "title": "Posts in seconden",
-          "body": "Kies een onderwerp en platforms; de AI schrijft passende teksten met hooks en hashtags."
+          "title": "Een week in één keer",
+          "body": "Laat een weekplan schrijven met een moment per post. Aanpassen kan altijd."
         },
         {
-          "title": "Jij houdt de regie",
-          "body": "Niets gaat live zonder jouw akkoord. Pas aan, keur goed of genereer opnieuw."
+          "title": "Goedkeuring via een link",
+          "body": "Je klant bekijkt de posts op zijn telefoon en keurt ze goed of vraagt een aanpassing. Zonder account."
         },
         {
           "title": "Overzichtelijke kalender",
-          "body": "Sleep posts naar de juiste dag en zie in één oogopslag wat er wanneer uitgaat."
+          "body": "Sleep posts naar de juiste dag en zie wat er gepland staat en wat al online is."
         },
         {
-          "title": "Direct publiceren",
-          "body": "Koppel je accounts en plaats posts op LinkedIn, X en Facebook vanuit PostPilot."
+          "title": "Automatisch geplaatst",
+          "body": "LinkedIn, X en Facebook, inclusief beeld. Instagram volgt zodra Meta onze koppeling heeft goedgekeurd; op TikTok plaats je nog zelf."
         },
         {
           "title": "Beeld erbij",
-          "body": "Laat er een passende afbeelding bij maken, of upload je eigen beeld."
+          "body": "Laat een passende afbeelding of korte video maken, of upload je eigen foto."
         }
       ]
     },
@@ -622,27 +689,160 @@
       "title": "Zo werkt het",
       "steps": [
         {
-          "title": "Leg je merk vast",
-          "body": "Vul één keer je merkprofiel in: wie je bent, voor wie je schrijft en hoe je klinkt."
+          "title": "Leg het merk vast",
+          "body": "Vul het adres van de website in, controleer het voorstel en vul aan wat je klant belangrijk vindt."
         },
         {
-          "title": "Laat posts genereren",
-          "body": "Kies een onderwerp en de platforms. PostPilot maakt per kanaal een passende versie."
+          "title": "Laat de week schrijven",
+          "body": "Kies de platforms en vertel wat er speelt. PostPilot schrijft per kanaal een eigen versie."
         },
         {
-          "title": "Keur goed en plan in",
-          "body": "Check de teksten, zet ze in de kalender en publiceer met één klik."
+          "title": "Stuur de link naar je klant",
+          "body": "Goedgekeurde posts staan in de kalender en worden op het gekozen moment geplaatst."
         }
       ]
     },
     "cta": {
       "title": "Klaar om op te stijgen?",
-      "body": "Log in en zet je eerste week aan content in een paar minuten klaar.",
-      "button": "Inloggen"
+      "body": "Laat je e-mailadres achter. Je hoort van ons zodra er plek voor je is."
     },
     "footer": {
       "rights": "PostPilot",
       "privacy": "Privacybeleid"
+    },
+    "examples": {
+      "title": "Eén onderwerp, per kanaal een eigen post",
+      "subtitle": "Voorbeeld met een verzonnen merk: Bakkerij De Molen introduceert een zuurdesembrood.",
+      "items": [
+        {
+          "platform": "linkedin",
+          "hook": "Een goed brood heeft 24 uur nodig. Wij ook.",
+          "body": "Voor ons nieuwe zuurdesembrood gaven we het deeg een dag rust. Dat betekent: vandaag al weten wat we morgen verkopen.\n\nHet leerde ons beter plannen dan welke cursus ook.\n\nWaar neem jij bewust de tijd voor?",
+          "tags": "#ambacht #ondernemen"
+        },
+        {
+          "platform": "instagram",
+          "hook": "Hoor je dat kraken? 🥖",
+          "body": "Ons nieuwe zuurdesembrood is er. Een dag gerijpt, elke ochtend vers uit de oven.\n\nKom proeven, en neem iemand mee die altijd het kapje wil.",
+          "tags": "#zuurdesem #versgebakken #bakkerij"
+        },
+        {
+          "platform": "x",
+          "hook": "Zuurdesem is geen trend.",
+          "body": "Het is gewoon brood dat de tijd krijgt. Vanaf vandaag bij ons in de winkel.",
+          "tags": "#zuurdesem"
+        }
+      ]
+    },
+    "faq": {
+      "title": "Veelgestelde vragen",
+      "items": [
+        {
+          "q": "Wordt er iets geplaatst zonder mijn akkoord?",
+          "a": "Nee. Een post gaat pas online nadat jij of je klant hem heeft goedgekeurd en hij is ingepland, of als je zelf op plaatsen klikt."
+        },
+        {
+          "q": "Heeft mijn klant een account nodig?",
+          "a": "Nee. Je klant krijgt van jou een link en ziet alleen de posts die jij hebt gekozen. De link verloopt na 30 dagen en je kunt hem eerder intrekken."
+        },
+        {
+          "q": "Op welke platforms kan PostPilot plaatsen?",
+          "a": "Op LinkedIn, X en Facebook-pagina's. Instagram volgt zodra Meta onze koppeling heeft goedgekeurd. Voor TikTok schrijft PostPilot de post en plaats je hem zelf."
+        },
+        {
+          "q": "Wat kost het?",
+          "a": "De prijzen zijn nog niet bekend. Toegang aanvragen is gratis en verplicht je tot niets."
+        },
+        {
+          "q": "Wie zit erachter?",
+          "a": "PostPilot wordt gemaakt door Agevo. Vragen? Mail naar info@agevodev.nl."
+        }
+      ]
+    },
+    "waitlist": {
+      "email": "E-mailadres",
+      "role": "Ik ben",
+      "roles": {
+        "freelancer": "Freelancer",
+        "bureau": "Bureau",
+        "ondernemer": "Ondernemer",
+        "anders": "Iets anders"
+      },
+      "submit": "Vraag toegang aan",
+      "busy": "Versturen…",
+      "done": "Je staat op de lijst. We mailen je zodra er plek is.",
+      "privacy": "We gebruiken je adres alleen hiervoor."
     }
+  },
+  "notFound": {
+    "title": "Deze pagina bestaat niet",
+    "body": "De link klopt niet (meer), of de pagina is verplaatst.",
+    "home": "Naar de startpagina"
+  },
+  "week": {
+    "title": "Weekplan",
+    "description": "PostPilot schrijft een week vol posts en stelt per post een moment voor. Jij keurt ze goed, in één keer of per stuk.",
+    "steps": {
+      "brand": "Voor welk merk?",
+      "week": "Welke week?",
+      "platforms": "Op welke platforms?"
+    },
+    "weekOf": "Week van {date}",
+    "count": "Posts per platform",
+    "total": "{count, plural, one {# post in totaal} other {# posts in totaal}}",
+    "instructions": "Wat speelt er die week? (optioneel)",
+    "instructionsPlaceholder": "Bijv. donderdag open dag, en de nieuwe collectie komt binnen.",
+    "submit": "Weekplan maken",
+    "busy": "PostPilot schrijft je week…",
+    "hint": "Er wordt niets geplaatst voordat je het goedkeurt."
+  },
+  "approval": {
+    "title": "Laten goedkeuren",
+    "description": "Kies welke concepten je klant mag beoordelen. Je krijgt een link die je zelf doorstuurt; je klant heeft geen account nodig.",
+    "button": "Klant laten goedkeuren",
+    "back": "Terug naar het merk",
+    "choose": "Welke posts?",
+    "selectAll": "Alles selecteren",
+    "selectNone": "Niets selecteren",
+    "create": "{count, plural, =0 {Kies eerst een post} one {Link maken voor # post} other {Link maken voor # posts}}",
+    "empty": {
+      "title": "Geen concepten",
+      "body": "Dit merk heeft geen concepten om te laten beoordelen."
+    },
+    "ready": "Je link is klaar",
+    "readyHint": "Kopieer hem nu: om veiligheidsredenen kunnen we hem later niet nog eens tonen. Hij is geldig tot {date}. Iedereen met de link kan deze posts beoordelen.",
+    "copy": "Kopiëren",
+    "copied": "Link gekopieerd.",
+    "autoWarning": "Keurt je klant een post met een voorgestelde datum goed, dan wordt die op dat moment automatisch geplaatst.",
+    "links": "Actieve links",
+    "linkMeta": "Gemaakt op {created} · geldig tot {expires}",
+    "progress": "{approved} van {total} goedgekeurd",
+    "changes": "{count, plural, one {# aanpassing gevraagd} other {# aanpassingen gevraagd}}",
+    "revoke": "Intrekken",
+    "revokeConfirm": "Deze link intrekken? Je klant kan de posts er dan niet meer mee openen.",
+    "revoked": "Link ingetrokken."
+  },
+  "review": {
+    "metaTitle": "Posts beoordelen",
+    "title": "Posts voor {brand}",
+    "intro": "Bekijk de posts hieronder en keur ze goed, of laat weten wat er anders moet.",
+    "progress": "{done} van {total} beoordeeld",
+    "done": "Bedankt! Je hebt alles beoordeeld.",
+    "approve": "Goedkeuren",
+    "change": "Aanpassing vragen",
+    "comment": "Wat moet er anders?",
+    "send": "Versturen",
+    "cancel": "Annuleren",
+    "busy": "Bezig…",
+    "approved": "Goedgekeurd",
+    "changes": "Aanpassing gevraagd",
+    "planned": "Gepland voor {date}",
+    "empty": "Er staan geen posts meer klaar om te beoordelen.",
+    "validUntil": "Deze link is geldig tot {date}.",
+    "gone": {
+      "title": "Deze link werkt niet meer",
+      "body": "De link is verlopen of ingetrokken. Vraag degene die hem stuurde om een nieuwe."
+    },
+    "altMedia": "Beeld bij de post"
   }
 }

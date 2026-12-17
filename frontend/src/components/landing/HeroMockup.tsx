@@ -20,6 +20,22 @@ const statusStyle: Record<Exclude<Phase, "writing">, { className: string; Icon: 
   scheduled: { className: "bg-accent-soft text-accent ring-accent/25", Icon: CalendarClock },
 };
 
+// Getekend zuurdesembrood op een plank, als beeld bij de voorbeeldpost
+function Loaf() {
+  return (
+    <svg aria-hidden viewBox="0 0 400 144" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full">
+      <rect x="40" y="118" width="320" height="12" rx="6" fill="#7a4a21" />
+      <path d="M92 118c-18-6-24-30-8-50 22-28 70-40 118-40s98 12 118 42c14 20 6 42-12 48Z" fill="#c67f35" />
+      <path d="M100 82c14-26 58-40 102-40s86 12 104 36c-22-14-60-22-104-22s-82 10-102 26Z" fill="#e3a75a" />
+      <g stroke="#f8e3bd" strokeWidth="7" strokeLinecap="round" fill="none">
+        <path d="M146 92c4-20 14-34 28-44" />
+        <path d="M194 94c4-22 14-38 28-50" />
+        <path d="M242 94c4-18 12-32 24-42" />
+      </g>
+    </svg>
+  );
+}
+
 // Voorbeeld van de app in de hero: een post die zichzelf schrijft en door de statussen loopt
 export function HeroMockup() {
   const t = useTranslations("landing.mockup");
@@ -111,6 +127,7 @@ export function HeroMockup() {
             transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
           />
           <div aria-hidden className="bg-dots absolute inset-0 opacity-60" />
+          <Loaf />
         </div>
       </motion.div>
 

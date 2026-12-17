@@ -56,3 +56,13 @@ export function currentMonth(): string {
   const p = partsInZone(new Date());
   return `${p.year}-${pad(p.month)}`;
 }
+
+/** De eerstvolgende maandagen als "2026-10-26" (Amsterdam); de lopende week telt niet mee. */
+export function upcomingMondays(count: number): string[] {
+  const p = partsInZone(new Date());
+  const today = new Date(Date.UTC(p.year, p.month - 1, p.day));
+  const untilMonday = 7 - ((today.getUTCDay() + 6) % 7);
+  return Array.from({ length: count }, (_, i) =>
+    new Date(today.getTime() + (untilMonday + i * 7) * 86_400_000).toISOString().slice(0, 10),
+  );
+}

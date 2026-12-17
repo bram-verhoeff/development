@@ -8,12 +8,16 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.database import utcnow
-from app.models import Platform, Post
+from app.models import MediaStatus, Platform, Post
 from app.publishers import registry as publisher_registry
 from app.publishers.base import PublishResult
 from app.services import connections as connection_service
+from app.services import media as media_service
+from app.services.ai.media import get_media_generator
+from app.services.ai.writer import AIError
 from app.services.crypto import CryptoError
 from app.services.social.base import SocialError
+from app.services.storage import StorageError, media_storage
 
 logger = logging.getLogger(__name__)
 
@@ -67,6 +71,22 @@ def attempt_publish(db: Session, post: Post, settings: Settings) -> PublishResul
     return result
 
 
+def _media_problem(post: Post, settings: Settings) -> PublishResult | None:
+    """Wordt er nog een video gemaakt, dan wacht de post daarop; anders zou hij zonder video online komen."""
+    newest = post.media[0] if post.media else None
+    if newest is None or newest.status != MediaStatus.PENDING:
+        return None
+    try:
+        media_service.refresh_video(newest, get_media_generator(settings), media_storage(settings), post.brand.user_id)
+    except (AIError, StorageError):
+        logger.exception("Video van post %s kon niet afgerond worden", post.id)
+    if newest.status == MediaStatus.PENDING:
+        return PublishResult(success=False, error="media_pending", retryable=True)
+    if newest.status == MediaStatus.FAILED:
+        return PublishResult(success=False, error="media_failed")
+    return None
+
+
 def _publish(db: Session, post: Post, settings: Settings) -> PublishResult:
     # Je eigen profiel, of bij een LinkedIn-bedrijfspagina de pagina-koppeling
     account = connection_service.account_for(db, post)
@@ -78,6 +98,9 @@ def _publish(db: Session, post: Post, settings: Settings) -> PublishResult:
         publisher = publisher_registry.get_publisher(post.platform)
     except publisher_registry.PublisherNotAvailable:
         return PublishResult(success=False, error="platform_not_supported")
+
+    if problem := _media_problem(post, settings):
+        return problem
 
     try:
         # Ververst het token eerst als dat nodig is (X: elke 2 uur, TikTok: elke dag)

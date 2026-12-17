@@ -1,0 +1,1 @@
+Together these posts fill one week. Give each post a different purpose: useful knowledge, a look behind the scenes, the offer, or a conversation with the audience. At most one post may be directly promotional. Do not mention weekdays or dates.

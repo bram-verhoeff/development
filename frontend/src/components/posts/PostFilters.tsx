@@ -37,7 +37,7 @@ export function PostFilters({
   return (
     <div className="mb-6 flex flex-col gap-3 lg:flex-row lg:items-center">
       {showStatus && statuses && (
-        <div className="inline-flex rounded-xl border border-line bg-surface p-1 shadow-card" role="tablist">
+        <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-line bg-surface p-1 shadow-card" role="tablist">
           {[null, ...statuses].map((status) => (
             <button
               key={status ?? "all"}

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { ApiError, apiFetch } from "@/lib/api";
-import type { Brand } from "@/lib/types";
+import type { Brand, BrandSuggestion } from "@/lib/types";
 
 export type BrandFormState = { error?: string };
 
@@ -28,6 +28,7 @@ function toPayload(formData: FormData) {
     colors: formData.getAll("colors").map(String),
     avoid_terms: lines(formData.get("avoid_terms")),
     content_language: String(formData.get("content_language") ?? "nl"),
+    example_posts: String(formData.get("example_posts") ?? ""),
   };
 }
 
@@ -60,6 +61,17 @@ export async function saveBrand(brandId: number | null, _prev: BrandFormState, f
 
   revalidatePath("/brands");
   redirect("/brands");
+}
+
+/** Voorstel voor een merkprofiel op basis van de website; slaat niets op. */
+export async function suggestBrand(url: string): Promise<{ error?: string; suggestion?: BrandSuggestion }> {
+  try {
+    const suggestion = await apiFetch<BrandSuggestion>("/brands/suggest", { method: "POST", body: JSON.stringify({ website_url: url }) });
+    return { suggestion };
+  } catch (e) {
+    const code = errorCode(e);
+    return { error: code === "validation_error" ? "source_invalid_url" : code };
+  }
 }
 
 export async function deleteBrand(brandId: number) {

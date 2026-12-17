@@ -7,9 +7,13 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.auth import CurrentUser, get_current_user
+from app.config import Settings, get_settings
 from app.database import get_db
 from app.models import Brand
-from app.schemas import BrandIn, BrandOut
+from app.schemas import BrandIn, BrandOut, BrandSuggestIn, BrandSuggestion
+from app.services import posts as post_service
+from app.services.ai.writer import BaseWriter, get_writer
+from app.services.source_fetcher import fetch_source_text
 from app.services.storage import (
     MAX_LOGO_BYTES,
     LogoStorage,
@@ -60,6 +64,19 @@ def create_brand(data: BrandIn, db: Session = Depends(get_db), user: CurrentUser
     db.add(brand)
     db.commit()
     return brand
+
+
+@router.post("/suggest", response_model=BrandSuggestion)
+def suggest_brand(
+    data: BrandSuggestIn,
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+    settings: Settings = Depends(get_settings),
+    writer: BaseWriter = Depends(get_writer),
+):
+    """Leest de website en stelt een merkprofiel voor. Slaat niets op: de gebruiker controleert het eerst."""
+    post_service.ensure_within_limit(db, user, settings)
+    return writer.suggest_brand(fetch_source_text(str(data.website_url)))
 
 
 @router.get("/{brand_id}", response_model=BrandOut)

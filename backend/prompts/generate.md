@@ -10,6 +10,8 @@ Length of hook + body + hashtags combined: aim for {{target_min}}–{{target_max
 Number of hashtags: {{hashtags_min}}–{{hashtags_max}}.
 </platform_rules>
 
+{{history_block}}
+
 {{source_block}}
 
 {{instructions_block}}

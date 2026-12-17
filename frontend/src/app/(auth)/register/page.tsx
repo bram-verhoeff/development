@@ -46,6 +46,9 @@ export default function RegisterPage() {
       <Link href="/login" className="block text-center text-sm font-medium text-accent hover:underline">
         {t("register.toLogin")}
       </Link>
+      <Link href="/#access" className="block text-center text-sm text-muted hover:text-foreground hover:underline">
+        {t("register.noInvite")}
+      </Link>
     </form>
   );
 }

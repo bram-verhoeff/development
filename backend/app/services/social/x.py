@@ -14,7 +14,9 @@ AUTHORIZE_URL = "https://x.com/i/oauth2/authorize"
 TOKEN_URL = "https://api.x.com/2/oauth2/token"
 ME_URL = "https://api.x.com/2/users/me"
 TWEETS_URL = "https://api.x.com/2/tweets"
-SCOPES = "tweet.read tweet.write users.read offline.access"
+MEDIA_URL = "https://api.x.com/2/media/upload"
+# media.write: afbeeldingen en video's bij een post. Koppelingen van vóór deze rechten moeten opnieuw gekoppeld worden.
+SCOPES = "tweet.read tweet.write users.read media.write offline.access"
 
 
 class XOAuth(OAuthProvider):

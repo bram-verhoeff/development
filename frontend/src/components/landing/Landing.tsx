@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, CalendarDays, ImageIcon, Palette, Send, ShieldCheck, WandSparkles } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronDown, ImageIcon, Palette, Send, ShieldCheck, WandSparkles } from "lucide-react";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -14,8 +14,11 @@ import { buttonClass } from "@/components/ui/styles";
 import type { Platform } from "@/lib/types";
 
 import { HeroMockup } from "./HeroMockup";
+import { WaitlistForm } from "./WaitlistForm";
 
 type Item = { title: string; body: string };
+type Example = { platform: Platform; hook: string; body: string; tags: string };
+type Question = { q: string; a: string };
 
 const FEATURE_ICONS = [Palette, WandSparkles, ShieldCheck, CalendarDays, Send, ImageIcon];
 const PLATFORMS: Platform[] = ["linkedin", "instagram", "facebook", "x", "tiktok"];
@@ -42,9 +45,10 @@ export function Landing() {
       <main>
         <Hero />
         <PlatformStrip />
+        <Examples />
 
         {/* Functies */}
-        <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-8">
+        <section id="features" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-8">
           <motion.div {...inView} variants={group} className="mx-auto max-w-2xl text-center">
             <motion.h2 variants={rise} className="text-3xl font-extrabold sm:text-5xl">
               {t("features.title")}
@@ -76,6 +80,7 @@ export function Landing() {
         </section>
 
         <HowItWorks steps={steps} />
+        <Faq />
         <FinalCta />
       </main>
 
@@ -114,15 +119,17 @@ function Header() {
           <Logo />
         </Link>
         <nav className="flex items-center gap-1 sm:gap-2">
-          <a href="#features" className={`${buttonClass.ghost} hidden sm:inline-flex`}>
-            {t("features")}
-          </a>
-          <a href="#how" className={`${buttonClass.ghost} hidden sm:inline-flex`}>
-            {t("how")}
-          </a>
-          <Link href="/login" className={buttonClass.primary}>
+          {(["examples", "features", "how", "faq"] as const).map((key) => (
+            <a key={key} href={`#${key}`} className={`${buttonClass.ghost} max-lg:hidden`}>
+              {t(key)}
+            </a>
+          ))}
+          <Link href="/login" className={`${buttonClass.ghost} max-sm:px-2! max-sm:text-xs!`}>
             {t("login")}
           </Link>
+          <a href="#access" className={`${buttonClass.primary} max-sm:px-3! max-sm:text-xs! max-[359px]:hidden`}>
+            {t("access")}
+          </a>
         </nav>
       </div>
     </motion.header>
@@ -193,16 +200,19 @@ function Hero() {
           transition={{ delay: 0.75, duration: 0.6, ease }}
           className="mt-8 flex flex-wrap items-center gap-3"
         >
-          <Link href="/login" className={`${buttonClass.gradient} group px-6 py-3 text-base`}>
+          <a href="#access" className={`${buttonClass.gradient} group px-6 py-3 text-base`}>
             {t("primary")}
             <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-          </Link>
-          <Link href="/register" className={`${buttonClass.secondary} px-6 py-3 text-base`}>
+          </a>
+          <a href="#examples" className={`${buttonClass.secondary} px-6 py-3 text-base`}>
             {t("secondary")}
-          </Link>
+          </a>
         </motion.div>
         <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="mt-4 text-sm text-muted">
-          {t("invite")}
+          {t("invite")}{" "}
+          <Link href="/register" className="font-medium text-accent hover:underline">
+            {t("inviteLink")}
+          </Link>
         </motion.p>
       </motion.div>
 
@@ -233,6 +243,57 @@ function PlatformStrip() {
             </span>
           ))}
         </motion.div>
+      </div>
+    </section>
+  );
+}
+
+// Hetzelfde onderwerp, per platform anders geschreven
+function Examples() {
+  const t = useTranslations("landing.examples");
+  const items = t.raw("items") as Example[];
+
+  return (
+    <section id="examples" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-24 sm:px-8">
+      <motion.div {...inView} variants={group} className="mx-auto max-w-2xl text-center">
+        <motion.h2 variants={rise} className="text-3xl font-extrabold sm:text-5xl">
+          {t("title")}
+        </motion.h2>
+        <motion.p variants={rise} className="mt-4 text-lg text-muted">
+          {t("subtitle")}
+        </motion.p>
+      </motion.div>
+      <motion.div {...inView} variants={group} className="mt-14 grid items-start gap-5 md:grid-cols-3">
+        {items.map((item) => (
+          <motion.article key={item.platform} variants={rise} className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+            <PlatformBadge platform={item.platform} />
+            <h3 className="mt-4 text-lg font-bold">{item.hook}</h3>
+            <p className="mt-2 leading-relaxed whitespace-pre-line text-muted">{item.body}</p>
+            <p className="mt-3 text-sm font-medium text-accent">{item.tags}</p>
+          </motion.article>
+        ))}
+      </motion.div>
+    </section>
+  );
+}
+
+function Faq() {
+  const t = useTranslations("landing.faq");
+  const items = t.raw("items") as Question[];
+
+  return (
+    <section id="faq" className="mx-auto max-w-3xl scroll-mt-24 px-4 pb-24 sm:px-8">
+      <h2 className="text-center text-3xl font-extrabold sm:text-5xl">{t("title")}</h2>
+      <div className="mt-10 divide-y divide-line border-y border-line">
+        {items.map((item) => (
+          <details key={item.q} className="group py-1">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-lg font-semibold [&::-webkit-details-marker]:hidden">
+              {item.q}
+              <ChevronDown size={20} className="shrink-0 text-accent transition-transform group-open:rotate-180" />
+            </summary>
+            <p className="pb-5 leading-relaxed text-muted">{item.a}</p>
+          </details>
+        ))}
       </div>
     </section>
   );
@@ -283,7 +344,7 @@ function FinalCta() {
   const t = useTranslations("landing.cta");
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pb-24 sm:px-8">
+    <section id="access" className="mx-auto max-w-6xl scroll-mt-24 px-4 pb-24 sm:px-8">
       <motion.div
         {...inView}
         variants={{ hidden: { opacity: 0, scale: 0.94, y: 30 }, show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.7, ease } } }}
@@ -301,12 +362,7 @@ function FinalCta() {
         <div className="relative">
           <h2 className="text-3xl font-extrabold sm:text-5xl">{t("title")}</h2>
           <p className="mx-auto mt-4 max-w-xl text-lg text-white/70">{t("body")}</p>
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} className="mt-8 inline-block">
-            <Link href="/login" className={`${buttonClass.gradient} group px-7 py-3 text-base`}>
-              {t("button")}
-              <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-            </Link>
-          </motion.div>
+          <WaitlistForm />
         </div>
       </motion.div>
     </section>

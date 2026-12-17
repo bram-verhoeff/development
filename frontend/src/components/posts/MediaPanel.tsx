@@ -1,13 +1,14 @@
 "use client";
 
-import { Clapperboard, Download, ImagePlus, LoaderCircle, Trash2, TriangleAlert, Wand2 } from "lucide-react";
+import { Clapperboard, Download, ImagePlus, LoaderCircle, Paperclip, Trash2, TriangleAlert, Upload, Wand2 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
-import { checkMedia, deleteMedia, generateMedia } from "@/app/(app)/posts/actions";
+import { checkMedia, deleteMedia, generateMedia, uploadMedia } from "@/app/(app)/posts/actions";
 import { buttonClass, cardClass, inputClass } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/Toast";
+import { shrinkPhoto } from "@/lib/image";
 import type { PostDetail, PostMedia } from "@/lib/types";
 
 // Hoe vaak we vragen of een video al klaar is (Veo doet er meestal 1 à 3 minuten over)
@@ -18,7 +19,7 @@ const QUICK = ["photo", "illustration", "flatlay", "people"] as const;
 /** "4:5" → CSS aspect-ratio "4 / 5" */
 const cssRatio = (ratio: string) => ratio.replace(":", " / ");
 
-function MediaTile({ postId, media }: { postId: number; media: PostMedia }) {
+function MediaTile({ postId, media, attached }: { postId: number; media: PostMedia; attached: boolean }) {
   const t = useTranslations("media");
   const tErrors = useTranslations("errors");
   const toast = useToast();
@@ -79,6 +80,11 @@ function MediaTile({ postId, media }: { postId: number; media: PostMedia }) {
         </div>
       )}
 
+      {attached && (
+        <span className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">
+          <Paperclip size={11} /> {t("attached")}
+        </span>
+      )}
       {/* Acties bij hover (en altijd op touch) */}
       <div className="absolute top-2 right-2 flex gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
         {media.status === "ready" && media.url && (
@@ -112,7 +118,7 @@ export function MediaPanel({ post }: { post: PostDetail }) {
   const tErrors = useTranslations("errors");
   const toast = useToast();
   const [instructions, setInstructions] = useState("");
-  const [busy, setBusy] = useState<PostMedia["kind"] | null>(null);
+  const [busy, setBusy] = useState<PostMedia["kind"] | "upload" | null>(null);
   const [, startTransition] = useTransition();
 
   const create = (kind: PostMedia["kind"]) => {
@@ -123,6 +129,26 @@ export function MediaPanel({ post }: { post: PostDetail }) {
       setBusy(null);
       if (result.error) toast(tErrors.has(result.error) ? tErrors(result.error) : tErrors("unknown_error"), "error");
       else toast(kind === "image" ? t("imageReady") : t("videoStarted"), "magic");
+    });
+  };
+
+  const fileRef = useRef<HTMLInputElement>(null);
+  const attachedId = post.published_at ? undefined : post.media.find((m) => m.status === "ready")?.id;
+
+  const upload = (file: File) => {
+    setBusy("upload");
+    startTransition(async () => {
+      let error: string | undefined;
+      try {
+        const formData = new FormData();
+        formData.append("file", await shrinkPhoto(file));
+        error = (await uploadMedia(post.id, formData)).error;
+      } catch {
+        error = "image_invalid_type"; // de browser kan dit bestand niet als afbeelding lezen
+      }
+      setBusy(null);
+      if (error) toast(tErrors.has(error) ? tErrors(error) : tErrors("unknown_error"), "error");
+      else toast(t("uploaded"));
     });
   };
 
@@ -171,13 +197,29 @@ export function MediaPanel({ post }: { post: PostDetail }) {
           {busy === "video" ? <LoaderCircle size={16} className="animate-spin" /> : <Clapperboard size={16} />}
           {t("video")}
         </motion.button>
+        <button type="button" disabled={busy !== null} onClick={() => fileRef.current?.click()} className={buttonClass.secondary}>
+          {busy === "upload" ? <LoaderCircle size={16} className="animate-spin" /> : <Upload size={16} />}
+          {busy === "upload" ? t("uploadBusy") : t("upload")}
+        </button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="image/*"
+          aria-label={t("upload")}
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = ""; // hetzelfde bestand nog eens kiezen moet kunnen
+            if (file) upload(file);
+          }}
+        />
       </div>
 
       {post.media.length > 0 && (
         <motion.div layout className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <AnimatePresence initial={false}>
             {post.media.map((media) => (
-              <MediaTile key={media.id} postId={post.id} media={media} />
+              <MediaTile key={media.id} postId={post.id} media={media} attached={media.id === attachedId} />
             ))}
           </AnimatePresence>
         </motion.div>

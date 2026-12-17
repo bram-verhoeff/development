@@ -59,7 +59,7 @@ def test_x_start_uses_pkce_and_hides_the_verifier(client, auth_headers, platform
     params = query(url)
     assert url.startswith("https://x.com/i/oauth2/authorize?")
     assert params["code_challenge_method"] == "S256" and params["client_id"] == "x-id"
-    assert set(params["scope"].split()) == {"tweet.read", "tweet.write", "users.read", "offline.access"}
+    assert set(params["scope"].split()) == {"tweet.read", "tweet.write", "users.read", "media.write", "offline.access"}
 
     state = crypto.verify_state(params["state"], platform_settings)
     verifier = crypto.decrypt(state["cv"], platform_settings)  # versleuteld, niet leesbaar in de URL
@@ -291,9 +291,8 @@ def test_facebook_publisher_errors(settings, code, error):
     assert result.error == error
 
 
-def test_media_required_for_instagram_and_tiktok():
-    for platform in (Platform.INSTAGRAM, Platform.TIKTOK):
-        assert MediaRequiredPublisher(platform).publish(make_post(platform.value), ACCOUNT).error == "media_required"
+def test_tiktok_is_manual_for_now():
+    assert MediaRequiredPublisher(Platform.TIKTOK).publish(make_post("tiktok"), ACCOUNT).error == "manual_only"
 
 
 def test_instagram_refreshes_a_week_ahead_and_expires_for_real(db, platform_settings, monkeypatch):

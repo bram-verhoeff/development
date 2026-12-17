@@ -1,4 +1,4 @@
-import { Sparkles } from "lucide-react";
+import { MessageSquareCheck, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -20,6 +20,7 @@ export default async function EditBrandPage({
 }) {
   const [{ id }, { logoError, connected, connectError, wizard, platform }] = await Promise.all([params, searchParams]);
   const t = await getTranslations("brands");
+  const tApproval = await getTranslations("approval");
 
   let brand: Brand;
   let connections: ConnectionsData;
@@ -43,6 +44,9 @@ export default async function EditBrandPage({
         <div className="flex flex-wrap gap-2">
           <Link href={`/generate?brand=${brand.id}`} className={buttonClass.gradient}>
             <Sparkles size={16} /> {t("generateFor")}
+          </Link>
+          <Link href={`/brands/${brand.id}/approval`} className={buttonClass.secondary}>
+            <MessageSquareCheck size={16} /> {tApproval("button")}
           </Link>
           <DeleteBrandButton brandId={brand.id} brandName={brand.name} />
         </div>

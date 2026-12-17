@@ -1,7 +1,4 @@
-"""Voor platforms die alleen posts met afbeelding of video accepteren (Instagram, TikTok).
-
-Zolang PostPilot nog geen media ondersteunt, meldt deze publisher dat netjes in plaats van een API-fout.
-"""
+"""Voor platforms waar PostPilot nog niet zelf op kan plaatsen (TikTok): een nette melding in plaats van een API-fout."""
 
 from app.models import Platform, Post
 from app.publishers.base import ConnectedAccount, PublishResult, Publisher
@@ -12,4 +9,4 @@ class MediaRequiredPublisher(Publisher):
         self.platform = platform
 
     def publish(self, post: Post, account: ConnectedAccount) -> PublishResult:
-        return PublishResult(success=False, error="media_required")
+        return PublishResult(success=False, error="manual_only")

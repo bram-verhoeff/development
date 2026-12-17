@@ -21,6 +21,8 @@ AUTHORIZE_URL = "https://www.linkedin.com/oauth/v2/authorization"
 TOKEN_URL = "https://www.linkedin.com/oauth/v2/accessToken"
 USERINFO_URL = "https://api.linkedin.com/v2/userinfo"
 POSTS_URL = "https://api.linkedin.com/rest/posts"
+IMAGES_URL = "https://api.linkedin.com/rest/images"
+VIDEOS_URL = "https://api.linkedin.com/rest/videos"
 ORGANIZATION_ACLS_URL = "https://api.linkedin.com/rest/organizationAcls"
 ORGANIZATIONS_URL = "https://api.linkedin.com/rest/organizations"
 # openid + profile: wie ben je (naam, foto, id); w_member_social: posten namens jou

@@ -16,6 +16,7 @@ import type { Brand } from "@/lib/types";
 
 import { BrandLogo } from "./BrandLogo";
 import { ColorListInput } from "./ColorListInput";
+import { WebsiteSuggest } from "./WebsiteSuggest";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
@@ -52,6 +53,10 @@ export function BrandForm({ brand, logoError }: { brand?: Brand; logoError?: str
       <Stagger className="space-y-5" step={0.07}>
       {error && <Alert tone="error">{tErrors.has(error) ? tErrors(error) : tErrors("unknown_error")}</Alert>}
 
+      <StaggerItem>
+        <WebsiteSuggest />
+      </StaggerItem>
+
       <Section icon={Type} title={t("sections.basics")} hint={t("sections.basicsHint")}>
         <Field label={t("form.name")} name="name" defaultValue={brand?.name} maxLength={200} required />
         <Field label={t("form.website")} name="website_url" type="url" placeholder="https://" defaultValue={brand?.website_url ?? ""} />
@@ -64,6 +69,7 @@ export function BrandForm({ brand, logoError }: { brand?: Brand; logoError?: str
       <Section icon={Target} title={t("sections.voice")} hint={t("sections.voiceHint")}>
         <TextArea label={t("form.audience")} name="target_audience" hint={t("form.audienceHint")} defaultValue={brand?.target_audience} maxLength={4000} />
         <TextArea label={t("form.tone")} name="tone_of_voice" hint={t("form.toneHint")} defaultValue={brand?.tone_of_voice} maxLength={4000} />
+        <TextArea label={t("form.examples")} name="example_posts" hint={t("form.examplesHint")} rows={6} defaultValue={brand?.example_posts} maxLength={6000} />
       </Section>
 
       <Section icon={Megaphone} title={t("sections.message")} hint={t("sections.messageHint")}>

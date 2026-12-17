@@ -18,6 +18,7 @@ export type Brand = {
   colors: string[];
   avoid_terms: string[];
   content_language: "nl" | "en";
+  example_posts: string;
   logo_url: string | null;
   created_at: string;
   updated_at: string;
@@ -98,8 +99,12 @@ export type PostMedia = {
 // Waar een LinkedIn-post op kan komen: je eigen profiel (value null) of een bedrijfspagina
 export type PublishOption = { value: string | null; label: string; kind: "profile" | "page"; avatar_url: string | null };
 
+// Reactie van een klant via een goedkeuringslink
+export type Feedback = { id: number; decision: "approved" | "changes"; comment: string; created_at: string };
+
 export type PostDetail = Post & {
   versions: PostVersion[];
+  feedback: Feedback[];
   connection: Connection | null;
   media: PostMedia[];
   publish_as_label: string | null;
@@ -116,4 +121,29 @@ export type Dashboard = {
   generation_daily_limit: number;
   upcoming: Post[];
   recent_concepts: Post[];
+  // Goedgekeurde posts die niet (op tijd) geplaatst zijn
+  attention: Post[];
+  feedback: (Feedback & { post_id: number; brand_name: string; platform: Platform; hook: string })[];
 };
+
+export type BrandSuggestion = Pick<Brand, "name" | "target_audience" | "tone_of_voice" | "usps">;
+
+export type ApprovalLink = { id: number; created_at: string; expires_at: string; total: number; approved: number; changes: number };
+
+// Wat een klant ziet via een goedkeuringslink
+export type ReviewPost = {
+  id: number;
+  platform: Platform;
+  hook: string;
+  body: string;
+  hashtags: string[];
+  scheduled_at: string | null;
+  media_url: string | null;
+  media_kind: "image" | "video" | null;
+  media_ratio: string | null;
+  revision: string;
+  state: "open" | "approved" | "changes";
+  comment: string;
+};
+
+export type Review = { brand_name: string; logo_url: string | null; expires_at: string; posts: ReviewPost[] };

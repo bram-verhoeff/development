@@ -3,7 +3,7 @@
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.auth import CurrentUser, get_current_user
@@ -12,6 +12,7 @@ from app.database import get_db, utcnow
 from app.models import Brand, GenerationRun, Platform, Post, PostStatus, VersionOrigin
 from app.schemas import (
     PostBulkDeleteIn,
+    PostBulkStatusIn,
     PostDetailOut,
     PostOut,
     PostScheduleIn,
@@ -35,6 +36,10 @@ PUBLISH_ERROR_STATUS = {
     "not_connected": status.HTTP_409_CONFLICT,
     "connection_expired": status.HTTP_409_CONFLICT,
     "platform_not_supported": status.HTTP_501_NOT_IMPLEMENTED,
+    "media_pending": status.HTTP_409_CONFLICT,
+    "media_processing": status.HTTP_409_CONFLICT,
+    "media_required": status.HTTP_409_CONFLICT,
+    "manual_only": status.HTTP_501_NOT_IMPLEMENTED,
     "secret_not_configured": status.HTTP_503_SERVICE_UNAVAILABLE,
 }
 
@@ -46,8 +51,9 @@ def list_posts(
     platform: list[Platform] = Query(default=[]),
     status_: list[PostStatus] = Query(default=[], alias="status"),
     scheduled: bool | None = None,
-    start: datetime | None = Query(default=None, description="Ingepland vanaf (met tijdzone)"),
-    end: datetime | None = Query(default=None, description="Ingepland tot (met tijdzone)"),
+    published: bool | None = None,
+    start: datetime | None = Query(default=None, description="Ingepland of geplaatst vanaf (met tijdzone)"),
+    end: datetime | None = Query(default=None, description="Ingepland of geplaatst tot (met tijdzone)"),
     limit: int = Query(default=200, ge=1, le=500),
     db: Session = Depends(get_db),
     user: CurrentUser = Depends(get_current_user),
@@ -63,13 +69,19 @@ def list_posts(
         query = query.where(Post.status.in_(status_))
     if scheduled is not None:
         query = query.where(Post.scheduled_at.is_not(None) if scheduled else Post.scheduled_at.is_(None))
+        if not scheduled:
+            query = query.where(Post.published_at.is_(None))  # staat al online; niets meer te plannen
+    if published is not None:
+        query = query.where(Post.published_at.is_not(None) if published else Post.published_at.is_(None))
+    # In de kalender staat een geplaatste post op het moment van plaatsen
+    moment = func.coalesce(Post.published_at, Post.scheduled_at)
     if start is not None:
-        query = query.where(Post.scheduled_at >= start)
+        query = query.where(moment >= start)
     if end is not None:
-        query = query.where(Post.scheduled_at < end)
+        query = query.where(moment < end)
 
     # Ingeplande posts op volgorde van moment, de rest nieuwste eerst
-    order = Post.scheduled_at.asc() if (scheduled or start or end) else Post.created_at.desc()
+    order = moment.asc() if (scheduled or start or end) else Post.created_at.desc()
     query = query.options(*post_service.LIST_LOAD)
     posts = db.scalars(query.order_by(order, Post.id.desc()).limit(limit)).all()
     return [post_service.to_out(p) for p in posts]
@@ -97,9 +109,7 @@ def set_status(
     post_id: int, data: PostStatusIn, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)
 ):
     post = post_service.get_owned_post(post_id, db, user)
-    post.status = data.status
-    if data.status != PostStatus.APPROVED:
-        post.scheduled_at = None  # alleen goedgekeurde posts staan in de kalender
+    post_service.change_status(post, data.status)
     db.commit()
     return post_service.to_detail(post)
 
@@ -109,8 +119,12 @@ def schedule_post(
     post_id: int, data: PostScheduleIn, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)
 ):
     post = post_service.get_owned_post(post_id, db, user)
+    if post.published_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "already_published")
     if data.scheduled_at is not None:
-        if post.status != PostStatus.APPROVED:
+        # Een voorstel uit een weekplan (concept met datum) mag je verzetten; het wordt pas geplaatst na goedkeuring
+        proposal = post.status == PostStatus.CONCEPT and post.scheduled_at is not None
+        if post.status != PostStatus.APPROVED and not proposal:
             raise HTTPException(status.HTTP_409_CONFLICT, "post_not_approved")
         if data.scheduled_at < utcnow() - SCHEDULE_GRACE:
             raise HTTPException(422, "schedule_in_past")
@@ -152,6 +166,8 @@ def regenerate_post(
 ):
     """Laat Claude de post herschrijven. Nieuwe tekst = opnieuw beoordelen, dus terug naar concept."""
     post = post_service.get_owned_post(post_id, db, user)
+    if post.published_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "already_published")
     post_service.ensure_within_limit(db, user, settings)
 
     result = writer.regenerate(
@@ -171,8 +187,9 @@ def regenerate_post(
     post_service.set_content(
         post, draft.hook, draft.body, draft.hashtags, VersionOrigin.REGENERATED, data.instructions or None
     )
-    post.status = PostStatus.CONCEPT
-    post.scheduled_at = None
+    if post.status != PostStatus.CONCEPT:  # een weekplan-voorstel houdt zijn plek
+        post.status = PostStatus.CONCEPT
+        post.scheduled_at = None
     db.commit()
     return post_service.to_detail(post)
 
@@ -188,6 +205,18 @@ def restore_version(
     post_service.set_content(post, version.hook, version.body, list(version.hashtags), VersionOrigin.EDITED)
     db.commit()
     return post_service.to_detail(post)
+
+
+@router.post("/bulk-status", response_model=list[PostOut])
+def bulk_set_status(
+    data: PostBulkStatusIn, db: Session = Depends(get_db), user: CurrentUser = Depends(get_current_user)
+):
+    """Meerdere posts in één keer goedkeuren of afwijzen, bijvoorbeeld een heel weekplan."""
+    posts = [post_service.get_owned_post(post_id, db, user) for post_id in dict.fromkeys(data.post_ids)]
+    for post in posts:
+        post_service.change_status(post, data.status)
+    db.commit()
+    return [post_service.to_out(p) for p in posts]
 
 
 @router.post("/bulk-delete", status_code=status.HTTP_204_NO_CONTENT)

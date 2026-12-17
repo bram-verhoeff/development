@@ -110,6 +110,17 @@ export async function setPublishAs(postId: number, publishAs: string | null): Pr
   );
 }
 
+/** Meerdere concepten in één keer goedkeuren. */
+export async function approvePosts(postIds: number[]): Promise<ActionResult> {
+  try {
+    await apiFetch("/posts/bulk-status", { method: "POST", body: JSON.stringify({ post_ids: postIds, status: "approved" }) });
+  } catch (e) {
+    return { error: errorCode(e) };
+  }
+  refresh();
+  return { ok: true };
+}
+
 export type MediaResult = { error?: string; media?: PostMedia };
 
 /** Afbeelding (direct klaar) of video (wordt op de achtergrond gemaakt) laten genereren. */
@@ -119,6 +130,17 @@ export async function generateMedia(postId: number, kind: PostMedia["kind"], ins
       method: "POST",
       body: JSON.stringify({ kind, instructions }),
     });
+    refresh(postId);
+    return { media };
+  } catch (e) {
+    return { error: errorCode(e) };
+  }
+}
+
+/** Eigen foto bij de post (al verkleind in de browser). */
+export async function uploadMedia(postId: number, formData: FormData): Promise<MediaResult> {
+  try {
+    const media = await apiFetch<PostMedia>(`/posts/${postId}/media/upload`, { method: "POST", body: formData });
     refresh(postId);
     return { media };
   } catch (e) {

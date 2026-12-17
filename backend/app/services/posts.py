@@ -9,8 +9,8 @@ from sqlalchemy.orm import Session, selectinload
 from app.auth import CurrentUser
 from app.config import Settings
 from app.database import utcnow
-from app.models import Brand, GenerationRun, MediaStatus, Platform, Post, PostVersion, VersionOrigin
-from app.schemas import PostDetailOut, PostMediaOut, PostOut, PostVersionOut, PublishOptionOut
+from app.models import Brand, GenerationRun, MediaStatus, Platform, Post, PostStatus, PostVersion, VersionOrigin
+from app.schemas import FeedbackOut, PostDetailOut, PostMediaOut, PostOut, PostVersionOut, PublishOptionOut
 from app.services import connections as connection_service
 from app.services.social.registry import LINKEDIN_PAGES
 from app.services.ai.platforms import RULES, full_text
@@ -83,6 +83,7 @@ def to_detail(post: Post) -> PostDetailOut:
         versions=versions,
         connection=connection,
         media=media,
+        feedback=[FeedbackOut.model_validate(f) for f in post.feedback],
         publish_as_label=label,
         publish_options=options,
     )
@@ -96,6 +97,18 @@ def set_content(
     post.versions.append(
         PostVersion(hook=hook, body=body, hashtags=hashtags, origin=origin, instructions=instructions)
     )
+
+
+def change_status(post: Post, new_status: PostStatus) -> None:
+    """Goedkeuren, afwijzen of terug naar concept, met de gevolgen voor de planning."""
+    if post.published_at is not None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "already_published")
+    if new_status != PostStatus.APPROVED:
+        post.scheduled_at = None  # alleen goedgekeurde posts (en weekplan-voorstellen) staan in de kalender
+    elif post.scheduled_at is not None and post.scheduled_at <= utcnow() and post.status != PostStatus.APPROVED:
+        # Voorstel uit een weekplan waarvan het moment voorbij is: niet alsnog meteen plaatsen
+        post.scheduled_at = None
+    post.status = new_status
 
 
 def get_owned_post(post_id: int, db: Session, user: CurrentUser) -> Post:

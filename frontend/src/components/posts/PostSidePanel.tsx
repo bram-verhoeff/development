@@ -1,8 +1,8 @@
 "use client";
 
-import { CalendarClock, CalendarX, Check, History, RotateCcw, Trash2, Undo2, WandSparkles, X } from "lucide-react";
+import { CalendarClock, CalendarX, Check, History, MessageSquare, RotateCcw, Trash2, Undo2, WandSparkles, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import {
@@ -23,6 +23,7 @@ import { buttonClass, cardClass, inputClass } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/Toast";
 import { utcIsoToZonedInput, zonedToUtcIso } from "@/lib/time";
 import type { PostDetail } from "@/lib/types";
+import { useDateFormat } from "@/lib/useDateFormat";
 
 const QUICK_INSTRUCTIONS = ["shorter", "funnier", "newHook", "moreFormal", "addQuestion", "moreEmoji"] as const;
 
@@ -38,15 +39,24 @@ export function PostSidePanel({ post }: { post: PostDetail }) {
       <StaggerItem>
         <StatusCard post={post} />
       </StaggerItem>
+      {post.feedback.length > 0 && (
+        <StaggerItem>
+          <FeedbackCard post={post} />
+        </StaggerItem>
+      )}
       <StaggerItem>
         <PublishCard post={post} />
       </StaggerItem>
-      <StaggerItem>
-        <ScheduleCard post={post} />
-      </StaggerItem>
-      <StaggerItem>
-        <RegenerateCard post={post} />
-      </StaggerItem>
+      {!post.published_at && (
+        <>
+          <StaggerItem>
+            <ScheduleCard post={post} />
+          </StaggerItem>
+          <StaggerItem>
+            <RegenerateCard post={post} />
+          </StaggerItem>
+        </>
+      )}
       <StaggerItem>
         <VersionsCard post={post} />
       </StaggerItem>
@@ -54,6 +64,30 @@ export function PostSidePanel({ post }: { post: PostDetail }) {
         <DeleteCard post={post} />
       </StaggerItem>
     </Stagger>
+  );
+}
+
+// Wat de klant via de goedkeuringslink liet weten
+function FeedbackCard({ post }: { post: PostDetail }) {
+  const t = useTranslations("posts.panel");
+  const format = useDateFormat();
+  return (
+    <section className={`${cardClass} p-5`}>
+      <h2 className="flex items-center gap-2 text-lg font-semibold">
+        <MessageSquare size={18} className="text-accent" /> {t("feedback")}
+      </h2>
+      <ul className="mt-3 space-y-3">
+        {post.feedback.map((f) => (
+          <li key={f.id} className="text-sm">
+            <p className="font-medium">
+              {t(f.decision === "approved" ? "feedbackApproved" : "feedbackChanges")}{" "}
+              <span className="font-normal text-muted">· {format.dateTime(new Date(f.created_at), { dateStyle: "medium", timeStyle: "short" })}</span>
+            </p>
+            {f.comment && <p className="mt-0.5 whitespace-pre-line">{f.comment}</p>}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -77,6 +111,9 @@ function StatusCard({ post }: { post: PostDetail }) {
         <StatusBadge status={post.status} scheduled={Boolean(post.scheduled_at)} published={Boolean(post.published_at)} />
       </div>
       {result.error && <div className="mt-3"><Alert tone="error">{errorText(result.error)}</Alert></div>}
+      {post.published_at ? (
+        <p className="mt-3 text-sm text-muted">{t("panel.publishedLocked")}</p>
+      ) : (
       <div className="mt-4 flex flex-wrap gap-2">
         {post.status !== "approved" && (
           <motion.button
@@ -100,18 +137,21 @@ function StatusCard({ post }: { post: PostDetail }) {
           </button>
         )}
       </div>
+      )}
     </section>
   );
 }
 
 function ScheduleCard({ post }: { post: PostDetail }) {
   const t = useTranslations("posts");
-  const format = useFormatter();
+  const format = useDateFormat();
   const errorText = useErrorText();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ActionResult>({});
   const inputRef = useRef<HTMLInputElement>(null);
-  const approved = post.status === "approved";
+  // Een weekplan-voorstel (concept met datum) mag je ook verzetten
+  const proposal = post.status === "concept" && Boolean(post.scheduled_at);
+  const approved = post.status === "approved" || proposal;
 
   const toast = useToast();
   const save = () => {
@@ -139,6 +179,7 @@ function ScheduleCard({ post }: { post: PostDetail }) {
         <p className="mt-2 text-sm text-muted">{t("panel.scheduleNeedsApproval")}</p>
       ) : (
         <>
+          {proposal && <p className="mt-2 text-sm text-muted">{t("panel.proposalHint")}</p>}
           <AnimatePresence initial={false}>
             {post.scheduled_at && (
               <motion.p
@@ -243,7 +284,7 @@ function RegenerateCard({ post }: { post: PostDetail }) {
 
 function VersionsCard({ post }: { post: PostDetail }) {
   const t = useTranslations("posts");
-  const format = useFormatter();
+  const format = useDateFormat();
   const [pending, startTransition] = useTransition();
   const toast = useToast();
   const [open, setOpen] = useState(false);

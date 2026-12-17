@@ -1,15 +1,17 @@
-import { CalendarCheck2, ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarCheck2, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { DateTimeFormatOptions } from "next-intl";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { DraggablePost, DropDay } from "@/components/calendar/CalendarDnd";
 import { FadeIn } from "@/components/motion/Reveal";
 import { PostFilters } from "@/components/posts/PostFilters";
-import { PlatformIcon, platformStyle } from "@/components/ui/Badges";
+import { PlatformIcon, StatusBadge } from "@/components/ui/Badges";
+import { platformStyle } from "@/components/ui/platformStyle";
 import { buttonClass, cardClass } from "@/components/ui/styles";
 import { apiFetch } from "@/lib/api";
-import { currentMonth, dayKey, zonedToUtcIso } from "@/lib/time";
+import { currentMonth, dayKey, utcIsoToZonedInput, zonedToUtcIso } from "@/lib/time";
 import type { Brand, Post } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,6 +42,9 @@ function shiftMonth(month: string, delta: number) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`;
 }
 
+// Een geplaatste post staat op het moment van plaatsen, een andere op het geplande moment
+const moment = (post: Post) => post.published_at ?? post.scheduled_at!;
+
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams;
   const t = await getTranslations("calendar");
@@ -67,7 +72,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
 
   const byDay = new Map<string, Post[]>();
   for (const post of scheduled) {
-    const key = dayKey(post.scheduled_at!);
+    const key = dayKey(moment(post));
     byDay.set(key, [...(byDay.get(key) ?? []), post]);
   }
 
@@ -124,8 +129,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               const inMonth = d.getUTCMonth() === first.getUTCMonth();
               const posts = byDay.get(key) ?? [];
               return (
-                <div
+                <DropDay
                   key={key}
+                  day={key}
                   className={`min-h-28 border-r border-b border-line p-1.5 last:border-r-0 [&:nth-child(7n)]:border-r-0 ${inMonth ? "" : "bg-surface-2/60"}`}
                 >
                   <div
@@ -136,20 +142,32 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     {d.getUTCDate()}
                   </div>
                   <div className="space-y-1">
-                    {posts.map((post) => (
-                      <Link
-                        key={post.id}
-                        href={`/posts/${post.id}`}
-                        title={`${post.brand_name}: ${post.hook}`}
-                        className={`flex items-center gap-1.5 rounded-md px-1.5 py-1 text-[11px] leading-tight shadow-sm transition-[scale,box-shadow] hover:scale-[1.04] hover:shadow-md ${platformStyle[post.platform].soft}`}
-                      >
-                        <PlatformIcon platform={post.platform} size={16} />
-                        <span className="font-semibold tabular-nums">{time(post.scheduled_at!)}</span>
-                        <span className="truncate">{post.hook}</span>
-                      </Link>
-                    ))}
+                    {posts.map((post) => {
+                      const state = post.published_at ? t("published") : post.status === "concept" ? t("proposal") : null;
+                      const chip = (
+                        <Link
+                          href={`/posts/${post.id}`}
+                          title={`${post.brand_name}: ${post.hook}${state ? ` (${state})` : ""}`}
+                          className={`flex items-center gap-1.5 rounded-md border px-1.5 py-1 text-[11px] leading-tight shadow-sm transition-[scale,box-shadow] hover:scale-[1.04] hover:shadow-md ${platformStyle[post.platform].soft} ${
+                            post.status === "concept" ? "border-dashed border-muted" : "border-transparent"
+                          }`}
+                        >
+                          <PlatformIcon platform={post.platform} size={16} />
+                          {post.published_at && <Check size={12} aria-label={t("published")} className="shrink-0 text-emerald-600" />}
+                          <span className="font-semibold tabular-nums">{time(moment(post))}</span>
+                          <span className="truncate">{post.hook}</span>
+                        </Link>
+                      );
+                      return post.published_at ? (
+                        <div key={post.id}>{chip}</div>
+                      ) : (
+                        <DraggablePost key={post.id} id={post.id} time={utcIsoToZonedInput(post.scheduled_at!).slice(11)}>
+                          {chip}
+                        </DraggablePost>
+                      );
+                    })}
                   </div>
-                </div>
+                </DropDay>
               );
             })}
           </div>
@@ -166,8 +184,9 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                   <li key={post.id}>
                     <Link href={`/posts/${post.id}`} className="flex items-center gap-2 text-sm">
                       <PlatformIcon platform={post.platform} size={20} />
-                      <span className="font-semibold tabular-nums">{time(post.scheduled_at!)}</span>
-                      <span className="truncate">{post.hook}</span>
+                      <span className="font-semibold tabular-nums">{time(moment(post))}</span>
+                      <span className="min-w-0 flex-1 truncate">{post.hook}</span>
+                      <StatusBadge status={post.status} scheduled={Boolean(post.scheduled_at)} published={Boolean(post.published_at)} />
                     </Link>
                   </li>
                 ))}
@@ -181,13 +200,16 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             <CalendarCheck2 size={18} className="text-emerald-600" /> {t("ready.title")}
           </h2>
-          <p className="mt-1 text-sm text-muted">{t("ready.body")}</p>
+          <p className="mt-1 text-sm text-muted">
+            {t("ready.body")} <span className="hidden md:inline">{t("dragHint")}</span>
+          </p>
           {ready.length === 0 ? (
             <p className="mt-4 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("ready.empty")}</p>
           ) : (
             <ul className="mt-4 space-y-2">
               {ready.slice(0, 12).map((post) => (
                 <li key={post.id}>
+                  <DraggablePost id={post.id}>
                   <Link
                     href={`/posts/${post.id}`}
                     className="flex items-start gap-2 rounded-xl border border-line p-2.5 text-sm transition hover:border-accent/50 hover:bg-accent-soft/30"
@@ -198,6 +220,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                       <span className="block truncate text-xs text-muted">{post.brand_name}</span>
                     </span>
                   </Link>
+                  </DraggablePost>
                 </li>
               ))}
             </ul>

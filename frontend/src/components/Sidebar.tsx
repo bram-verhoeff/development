@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, CalendarDays, FileText, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
+import { Building2, CalendarDays, CalendarRange, FileText, LayoutDashboard, LogOut, Sparkles } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -13,6 +13,7 @@ import { Logo } from "@/components/ui/Logo";
 const items = [
   { href: "/", key: "dashboard", Icon: LayoutDashboard },
   { href: "/generate", key: "generate", Icon: Sparkles },
+  { href: "/week", key: "week", Icon: CalendarRange },
   { href: "/posts", key: "posts", Icon: FileText },
   { href: "/calendar", key: "calendar", Icon: CalendarDays },
   { href: "/brands", key: "brands", Icon: Building2 },

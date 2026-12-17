@@ -47,6 +47,11 @@ class VersionOrigin(StrEnum):
     REGENERATED = "regenerated"
 
 
+class FeedbackDecision(StrEnum):
+    APPROVED = "approved"
+    CHANGES = "changes"
+
+
 class TimestampMixin:
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
@@ -68,6 +73,8 @@ class Brand(TimestampMixin, Base):
     logo_url: Mapped[str | None] = mapped_column(String(1000))
     avoid_terms: Mapped[list[str]] = mapped_column(JSON, default=list)
     content_language: Mapped[str] = mapped_column(String(5), default="nl")
+    # Eerder geschreven posts als voorbeeld van de schrijfstijl
+    example_posts: Mapped[str] = mapped_column(Text, default="", server_default="")
 
     posts: Mapped[list["Post"]] = relationship(back_populates="brand", cascade="all, delete-orphan", passive_deletes=True)
     generation_runs: Mapped[list["GenerationRun"]] = relationship(
@@ -135,6 +142,9 @@ class Post(TimestampMixin, Base):
     media: Mapped[list["PostMedia"]] = relationship(
         back_populates="post", cascade="all, delete-orphan", passive_deletes=True, order_by="PostMedia.id.desc()"
     )
+    feedback: Mapped[list["PostFeedback"]] = relationship(
+        back_populates="post", cascade="all, delete-orphan", passive_deletes=True, order_by="PostFeedback.id.desc()"
+    )
 
 
 class PostVersion(Base):
@@ -195,7 +205,7 @@ class SocialPage(Base):
 
 
 class PostMedia(TimestampMixin, Base):
-    """Gegenereerde afbeelding of video bij een post. Video's worden op de achtergrond gemaakt."""
+    """Gegenereerde of zelf geüploade afbeelding, of gegenereerde video, bij een post. Video's worden op de achtergrond gemaakt."""
 
     __tablename__ = "post_media"
 
@@ -214,3 +224,49 @@ class PostMedia(TimestampMixin, Base):
     error: Mapped[str | None] = mapped_column(String(100))
 
     post: Mapped[Post] = relationship(back_populates="media")
+
+
+class ApprovalLink(Base):
+    """Link waarmee een klant zonder account een selectie posts kan beoordelen.
+
+    Alleen de hash van het token staat in de database; de link zelf is één keer te zien, bij het aanmaken.
+    """
+
+    __tablename__ = "approval_links"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    brand_id: Mapped[int] = mapped_column(ForeignKey("brands.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    post_ids: Mapped[list[int]] = mapped_column(JSON, default=list)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    brand: Mapped[Brand] = relationship()
+
+
+class PostFeedback(Base):
+    """Reactie van een klant op een post, gegeven via een goedkeuringslink."""
+
+    __tablename__ = "post_feedback"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    post_id: Mapped[int] = mapped_column(ForeignKey("posts.id", ondelete="CASCADE"), index=True)
+    approval_link_id: Mapped[int | None] = mapped_column(
+        ForeignKey("approval_links.id", ondelete="SET NULL"), index=True
+    )
+    decision: Mapped[str] = mapped_column(String(20))
+    comment: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+
+    post: Mapped[Post] = relationship(back_populates="feedback")
+
+
+class WaitlistSignup(Base):
+    """Aanmelding voor toegang via de landingspagina."""
+
+    __tablename__ = "waitlist_signups"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True)
+    role: Mapped[str] = mapped_column(String(30), default="")
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, index=True)

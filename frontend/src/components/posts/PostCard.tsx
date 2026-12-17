@@ -3,7 +3,7 @@
 import { CalendarClock, Check, Pencil, Trash2, TriangleAlert, X } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { deletePost, setPostStatus } from "@/app/(app)/posts/actions";
@@ -13,12 +13,13 @@ import { PlatformBadge, StatusBadge } from "@/components/ui/Badges";
 import { buttonClass } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/Toast";
 import type { Post } from "@/lib/types";
+import { useDateFormat } from "@/lib/useDateFormat";
 
 // Compacte kaart met snelle goedkeur-/afwijsknoppen
 export function PostCard({ post }: { post: Post }) {
   const t = useTranslations("posts");
   const tErrors = useTranslations("errors");
-  const format = useFormatter();
+  const format = useDateFormat();
   const toast = useToast();
   const [pending, startTransition] = useTransition();
   const [burst, setBurst] = useState(0);
@@ -41,6 +42,9 @@ export function PostCard({ post }: { post: Post }) {
     });
   };
 
+  const scheduled =
+    post.scheduled_at &&
+    format.dateTime(new Date(post.scheduled_at), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const overLimit = post.char_count > post.max_chars;
 
   return (
@@ -77,16 +81,16 @@ export function PostCard({ post }: { post: Post }) {
             <TriangleAlert size={13} /> {t("warningCount", { count: post.warnings.length })}
           </span>
         )}
-        {post.scheduled_at && (
+        {scheduled && (
           <span className="inline-flex items-center gap-1 font-medium text-accent">
             <CalendarClock size={13} />
-            {format.dateTime(new Date(post.scheduled_at), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}
+            {post.status === "concept" ? t("proposal", { date: scheduled }) : scheduled}
           </span>
         )}
       </div>
 
       <footer className="mt-4 flex gap-2 border-t border-line pt-3">
-        {post.status !== "approved" && (
+        {post.status !== "approved" && !post.published_at && (
           <motion.button
             type="button"
             disabled={pending}
@@ -98,7 +102,7 @@ export function PostCard({ post }: { post: Post }) {
             {burst > 0 && <Burst key={burst} />}
           </motion.button>
         )}
-        {post.status !== "rejected" && (
+        {post.status !== "rejected" && !post.published_at && (
           <motion.button
             type="button"
             disabled={pending}

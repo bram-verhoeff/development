@@ -1,10 +1,9 @@
 """Afbeeldingen en video's genereren bij een post, en de status van een video opvragen."""
 
 import logging
-import secrets
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, UploadFile, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -13,10 +12,10 @@ from app.config import Settings, get_settings
 from app.database import get_db, utcnow
 from app.models import Brand, GenerationRun, MediaKind, MediaStatus, Platform, Post, PostMedia
 from app.schemas import GenerateMediaIn, PostMediaOut
+from app.services import media as media_service
 from app.services import posts as post_service
 from app.services.ai.media import MediaGenerator, aspect_ratio, get_media_generator, media_prompt
-from app.services.ai.writer import AIError
-from app.services.storage import MEDIA_EXTENSIONS, LogoStorage, StorageError, get_media_storage
+from app.services.storage import LogoStorage, StorageError, detect_image_type, get_media_storage
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/posts/{post_id}/media", tags=["media"])
@@ -40,9 +39,8 @@ def _videos_last_24h(db: Session, user: CurrentUser) -> int:
 
 
 def _store(storage: LogoStorage, user: CurrentUser, post: Post, data: bytes, mime_type: str) -> str:
-    ext = MEDIA_EXTENSIONS.get(mime_type, "bin")
     try:
-        return storage.upload(f"{user.id}/{post.id}-{secrets.token_hex(6)}.{ext}", data, mime_type)
+        return media_service.store(storage, user.id, post.id, data, mime_type)
     except StorageError:
         logger.exception("Media-upload mislukt")
         raise HTTPException(status.HTTP_502_BAD_GATEWAY, "storage_failed")
@@ -78,8 +76,10 @@ def generate_media(
 
     if kind == MediaKind.IMAGE:
         generated = generator.generate_image(prompt, ratio)
-        media.url = _store(storage, user, post, generated.data, generated.mime_type)
-        media.mime_type = generated.mime_type
+        image = media_service.to_jpeg(generated.data)
+        data_out, mime_type = (image.data, "image/jpeg") if image else (generated.data, generated.mime_type)
+        media.url = _store(storage, user, post, data_out, mime_type)
+        media.mime_type = mime_type
         media.status = MediaStatus.READY
     else:
         media.operation_name = generator.start_video(prompt, ratio)
@@ -87,6 +87,35 @@ def generate_media(
 
     # Telt mee voor de daglimiet van AI-opdrachten
     db.add(GenerationRun(brand_id=post.brand_id, instructions=f"[{kind.value}] {data.instructions}".strip(), platforms=[post.platform], model=media.model))
+    db.add(media)
+    db.commit()
+    return media
+
+
+@router.post("/upload", response_model=PostMediaOut, status_code=status.HTTP_201_CREATED)
+def upload_media(
+    post_id: int,
+    file: UploadFile,
+    db: Session = Depends(get_db),
+    user: CurrentUser = Depends(get_current_user),
+    storage: LogoStorage = Depends(get_media_storage),
+):
+    """Eigen foto bij de post. Wordt omgezet naar JPEG, zonder gegevens als de locatie waar hij gemaakt is."""
+    post = post_service.get_owned_post(post_id, db, user)
+    data = file.file.read(media_service.MAX_UPLOAD_BYTES + 1)
+    if len(data) > media_service.MAX_UPLOAD_BYTES:
+        raise HTTPException(413, "image_too_large")
+    image = media_service.to_jpeg(data) if detect_image_type(data) else None
+    if image is None:
+        raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, "image_invalid_type")
+    media = PostMedia(
+        post=post,
+        kind=MediaKind.IMAGE,
+        status=MediaStatus.READY,
+        url=_store(storage, user, post, image.data, "image/jpeg"),
+        mime_type="image/jpeg",
+        aspect_ratio=f"{image.width}:{image.height}",
+    )
     db.add(media)
     db.commit()
     return media
@@ -108,20 +137,10 @@ def get_media(
         return media
 
     try:
-        result = generator.check_video(media.operation_name)
-    except AIError as e:
-        # Tijdelijke storing: later opnieuw proberen; blijft "pending"
-        if e.status >= 500 or e.status == 429:
-            return media
-        result = None
-        media.status, media.error = MediaStatus.FAILED, e.code
-    if result is not None and result.done:
-        if result.error or result.file is None:
-            media.status, media.error = MediaStatus.FAILED, result.error or "media_failed"
-        else:
-            media.url = _store(storage, user, post, result.file.data, result.file.mime_type)
-            media.mime_type = result.file.mime_type
-            media.status = MediaStatus.READY
+        media_service.refresh_video(media, generator, storage, user.id)
+    except StorageError:
+        logger.exception("Media-upload mislukt")
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "storage_failed")
     db.commit()
     return media
 

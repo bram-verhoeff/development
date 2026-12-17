@@ -1,5 +1,6 @@
 """Bouwt prompts uit de bestanden in backend/prompts/ en het merkprofiel."""
 
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
@@ -8,6 +9,30 @@ from app.services.ai.platforms import RULES
 
 PROMPT_DIR = Path(__file__).resolve().parents[3] / "prompts"
 LANGUAGES = {"nl": "Dutch (Netherlands)", "en": "English"}
+
+
+@dataclass(frozen=True)
+class History:
+    """Wat het merk eerder plaatste, zodat nieuwe posts niet herhalen en wel bij de stijl passen."""
+
+    recent_hooks: list[str] = field(default_factory=list)
+    approved: list[str] = field(default_factory=list)
+
+    def block(self) -> str:
+        parts = []
+        if self.approved:
+            texts = "\n---\n".join(self.approved)
+            parts.append(
+                f"<approved_posts>\n{texts}\n</approved_posts>\n"
+                "The brand approved these earlier posts: match their voice, but do not reuse their sentences or facts."
+            )
+        if self.recent_hooks:
+            hooks = "\n".join(f"- {hook}" for hook in self.recent_hooks)
+            parts.append(
+                f"<recent_hooks>\n{hooks}\n</recent_hooks>\n"
+                "These openings were used recently: choose other topics, angles and opening lines."
+            )
+        return "\n\n".join(parts)
 
 
 @lru_cache
@@ -26,7 +51,7 @@ def brand_profile(brand: Brand) -> str:
     def bullet_list(items: list[str]) -> str:
         return "\n".join(f"- {item}" for item in items) if items else "(none given)"
 
-    return "\n".join(
+    lines = "\n".join(
         [
             f"Name: {brand.name}",
             f"Website: {brand.website_url or '(none)'}",
@@ -36,6 +61,9 @@ def brand_profile(brand: Brand) -> str:
             f"Words and topics to AVOID:\n{bullet_list(brand.avoid_terms)}",
         ]
     )
+    if brand.example_posts:
+        lines += f"\nPosts written by the brand itself (imitate the voice, not the content):\n{brand.example_posts}"
+    return lines
 
 
 def _platform_values(platform: Platform) -> dict[str, object]:
@@ -51,13 +79,21 @@ def _platform_values(platform: Platform) -> dict[str, object]:
     }
 
 
-def generate_prompt(brand: Brand, platform: Platform, count: int, source_text: str | None, instructions: str | None) -> str:
+def generate_prompt(
+    brand: Brand,
+    platform: Platform,
+    count: int,
+    source_text: str | None,
+    instructions: str | None,
+    history: History | None = None,
+) -> str:
     source_block = f"<source>\n{source_text}\n</source>\nBase the posts on this source material." if source_text else ""
     instructions_block = f"<extra_instructions>\n{instructions}\n</extra_instructions>" if instructions else ""
     return render(
         load_prompt("generate"),
         count=count,
         brand_profile=brand_profile(brand),
+        history_block=history.block() if history else "",
         source_block=source_block,
         instructions_block=instructions_block,
         language=LANGUAGES.get(brand.content_language, "Dutch (Netherlands)"),

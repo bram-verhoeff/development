@@ -3,7 +3,7 @@
 import { CalendarClock, ExternalLink, Link2, LoaderCircle, PartyPopper, Send, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { publishPost, setPublishAs } from "@/app/(app)/posts/actions";
@@ -12,18 +12,19 @@ import { PlatformIcon } from "@/components/ui/Badges";
 import { buttonClass, cardClass, inputClass } from "@/components/ui/styles";
 import { useToast } from "@/components/ui/Toast";
 import type { Platform, PostDetail } from "@/lib/types";
+import { useDateFormat } from "@/lib/useDateFormat";
 
-// Platforms waarvoor PostPilot al zelf (tekst) kan publiceren
-const PUBLISHABLE: Platform[] = ["linkedin", "x", "facebook"];
+// Platforms waarvoor PostPilot al zelf kan publiceren
+const PUBLISHABLE: Platform[] = ["linkedin", "x", "facebook", "instagram"];
 // Platforms die alleen posts met afbeelding of video accepteren
-const MEDIA_ONLY: Platform[] = ["instagram", "tiktok"];
+const MEDIA_ONLY: Platform[] = ["instagram"];
 
 // Nu meteen plaatsen op het gekoppelde account
 export function PublishCard({ post }: { post: PostDetail }) {
   const t = useTranslations("publish");
   const tPlatforms = useTranslations("platforms");
   const tErrors = useTranslations("errors");
-  const format = useFormatter();
+  const format = useDateFormat();
   const toast = useToast();
   const [pending, startTransition] = useTransition();
   const [burst, setBurst] = useState(0);
@@ -45,6 +46,10 @@ export function PublishCard({ post }: { post: PostDetail }) {
     });
   };
 
+  // Wat er naast de tekst meegaat: de nieuwste media die klaar is, of een video waar de post op wacht
+  const ready = post.media.find((m) => m.status === "ready" && m.url);
+  const mediaNote = post.media[0]?.status === "pending" ? "withPending" : !ready ? "textOnly" : ready.kind === "video" ? "withVideo" : "withImage";
+
   let content: React.ReactNode;
   if (post.published_at) {
     content = (
@@ -59,10 +64,10 @@ export function PublishCard({ post }: { post: PostDetail }) {
         )}
       </motion.div>
     );
-  } else if (MEDIA_ONLY.includes(post.platform)) {
-    content = <p className="text-sm text-muted">{t("mediaRequired", { platform })}</p>;
   } else if (!PUBLISHABLE.includes(post.platform)) {
-    content = <p className="text-sm text-muted">{t("notYet", { platform })}</p>;
+    content = <p className="text-sm text-muted">{t("manual", { platform })}</p>;
+  } else if (MEDIA_ONLY.includes(post.platform) && mediaNote === "textOnly") {
+    content = <p className="text-sm text-muted">{t("mediaRequired")}</p>;
   } else if (!post.connection || post.connection.expired) {
     content = (
       <div className="space-y-3">
@@ -77,7 +82,7 @@ export function PublishCard({ post }: { post: PostDetail }) {
   } else {
     content = (
       <div className="space-y-3">
-        <p className="text-sm text-muted">{t("asAccount", { account })}</p>
+        <p className="text-sm text-muted">{t("asAccount", { account })} {t(mediaNote)}</p>
         {post.scheduled_at && (
           <p className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-sm text-accent">
             <CalendarClock size={16} className="shrink-0" />

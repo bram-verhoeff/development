@@ -3,8 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { supabaseKey, supabaseUrl } from "./env";
 
-// Pagina's die zonder login bereikbaar zijn
-const publicPaths = ["/login", "/register", "/forgot-password", "/auth", "/privacy", "/welcome"];
+// Pagina's waarvoor je ingelogd moet zijn; nieuwe pagina's in app/(app) horen hierbij.
+// De rest is openbaar, zodat robots.txt en een echte 404 werken. De layout van (app) controleert de login ook zelf.
+const protectedPaths = ["/brands", "/calendar", "/generate", "/posts", "/week", "/reset-password"];
 // Pagina's waar een ingelogde gebruiker niets te zoeken heeft
 const guestOnlyPaths = ["/login", "/register", "/forgot-password"];
 
@@ -57,7 +58,7 @@ export async function updateSession(request: NextRequest) {
     Object.entries(cacheHeaders).forEach(([key, value]) => rewrite.headers.set(key, value));
     return rewrite;
   }
-  if (!isLoggedIn && !matches(pathname, publicPaths)) return redirectTo("/login");
+  if (!isLoggedIn && matches(pathname, protectedPaths)) return redirectTo("/login");
   if (isLoggedIn && matches(pathname, guestOnlyPaths)) return redirectTo("/");
 
   return response;

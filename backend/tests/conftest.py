@@ -140,10 +140,12 @@ class FakeWriter:
 
     def __init__(self):
         self.calls: list[tuple] = []
+        self.history = None
 
-    def generate(self, brand, platforms, count, source_text, instructions):
+    def generate(self, brand, platforms, count, source_text, instructions, history=None):
         from app.services.ai.writer import DraftPost, GenerationResult, Usage
 
+        self.history = history
         self.calls.append(("generate", [str(p) for p in platforms], count, source_text, instructions))
         posts = {
             p: [DraftPost(hook=f"Hook {i + 1} voor {p}", body=f"Tekst {i + 1} over {brand.name}", hashtags=["#test", "koffie"]) for i in range(count)]

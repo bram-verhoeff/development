@@ -1,4 +1,4 @@
-import { ArrowRight, Building2, CalendarClock, CalendarDays, CircleCheck, CircleDashed, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, Building2, CalendarClock, CalendarDays, CircleCheck, CircleDashed, MessageSquare, Plus, Sparkles, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -12,7 +12,7 @@ import { buttonClass, cardClass } from "@/components/ui/styles";
 import { apiFetch } from "@/lib/api";
 import { getMe } from "@/lib/me";
 import { TIME_ZONE } from "@/lib/time";
-import type { Dashboard } from "@/lib/types";
+import type { Dashboard, Post } from "@/lib/types";
 
 function greetingKey() {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: TIME_ZONE }).format(new Date()));
@@ -31,6 +31,19 @@ export default async function DashboardPage() {
     { key: "scheduled", value: data.scheduled_upcoming, Icon: CalendarClock, href: "/calendar", tone: "text-accent bg-accent-soft", glow: "rgba(15, 148, 136, 0.18)" },
     { key: "brands", value: data.brands, Icon: Building2, href: "/brands", tone: "text-sky-600 bg-sky-100/70 dark:bg-sky-950/50", glow: "rgba(14, 165, 233, 0.16)" },
   ] as const;
+
+  const tErrors = await getTranslations("errors");
+  const when = (iso: string) => format.dateTime(new Date(iso), { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+  // Waarom een post nog niet online staat
+  const reason = (post: Post) =>
+    [
+      post.publish_error
+        ? tErrors.has(post.publish_error) ? tErrors(post.publish_error) : tErrors("unknown_error")
+        : post.scheduled_at && t("attention.overdue", { date: when(post.scheduled_at) }),
+      post.next_attempt_at && t("attention.retry", { date: when(post.next_attempt_at) }),
+    ]
+      .filter(Boolean)
+      .join(" ");
 
   const usage = Math.min(data.generations_today / Math.max(data.generation_daily_limit, 1), 1);
 
@@ -73,6 +86,31 @@ export default async function DashboardPage() {
           </div>
         </section>
       </FadeIn>
+
+      {/* Posts die online hadden moeten staan */}
+      {data.attention.length > 0 && (
+        <section role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-5 text-rose-950 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
+          <h2 className="flex items-center gap-2 text-lg font-semibold">
+            <TriangleAlert size={18} className="shrink-0" /> {t("attention.title", { count: data.attention.length })}
+          </h2>
+          <ul className="mt-2 divide-y divide-rose-200 dark:divide-rose-900">
+            {data.attention.map((post) => (
+              <li key={post.id}>
+                <Link href={`/posts/${post.id}`} className="group flex items-center gap-3 py-2.5">
+                  <PlatformIcon platform={post.platform} size={24} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate font-medium group-hover:underline">
+                      {post.brand_name}: {post.hook}
+                    </span>
+                    <span className="block text-sm">{reason(post)}</span>
+                  </span>
+                  <ArrowRight size={15} className="shrink-0" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Kerncijfers */}
       <Stagger className="grid grid-cols-2 gap-4 lg:grid-cols-4" delay={0.03}>
@@ -168,6 +206,31 @@ export default async function DashboardPage() {
               )}
             </section>
           </FadeIn>
+
+          {/* Reacties van klanten */}
+          {data.feedback.length > 0 && (
+            <section className={`${cardClass} p-5 sm:p-6`}>
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                <MessageSquare size={18} className="text-accent" /> {t("feedback.title")}
+              </h2>
+              <ul className="mt-3 divide-y divide-line">
+                {data.feedback.map((f) => (
+                  <li key={f.id}>
+                    <Link href={`/posts/${f.post_id}`} className="group flex gap-3 py-2.5">
+                      <PlatformIcon platform={f.platform} size={24} />
+                      <span className="min-w-0 text-sm">
+                        <span className="block truncate font-medium group-hover:underline">{f.hook}</span>
+                        <span className="block text-muted">
+                          {f.brand_name} · {t(`feedback.${f.decision}`)}
+                        </span>
+                        {f.comment && <span className="mt-0.5 line-clamp-2">{f.comment}</span>}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           {/* AI-verbruik */}
           <FadeIn delay={0.1}>
