@@ -39,7 +39,7 @@ export function PostSidePanel({ post }: { post: PostDetail }) {
       <StaggerItem>
         <StatusCard post={post} />
       </StaggerItem>
-      {post.feedback.length > 0 && (
+      {(post.feedback ?? []).length > 0 && (
         <StaggerItem>
           <FeedbackCard post={post} />
         </StaggerItem>
@@ -77,7 +77,7 @@ function FeedbackCard({ post }: { post: PostDetail }) {
         <MessageSquare size={18} className="text-accent" /> {t("feedback")}
       </h2>
       <ul className="mt-3 space-y-3">
-        {post.feedback.map((f) => (
+        {(post.feedback ?? []).map((f) => (
           <li key={f.id} className="text-sm">
             <p className="font-medium">
               {t(f.decision === "approved" ? "feedbackApproved" : "feedbackChanges")}{" "}

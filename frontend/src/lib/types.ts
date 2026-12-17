@@ -104,7 +104,7 @@ export type Feedback = { id: number; decision: "approved" | "changes"; comment: 
 
 export type PostDetail = Post & {
   versions: PostVersion[];
-  feedback: Feedback[];
+  feedback?: Feedback[]; // ontbreekt zolang de backend nog een oudere versie draait
   connection: Connection | null;
   media: PostMedia[];
   publish_as_label: string | null;
@@ -122,8 +122,8 @@ export type Dashboard = {
   upcoming: Post[];
   recent_concepts: Post[];
   // Goedgekeurde posts die niet (op tijd) geplaatst zijn
-  attention: Post[];
-  feedback: (Feedback & { post_id: number; brand_name: string; platform: Platform; hook: string })[];
+  attention?: Post[];
+  feedback?: (Feedback & { post_id: number; brand_name: string; platform: Platform; hook: string })[];
 };
 
 export type BrandSuggestion = Pick<Brand, "name" | "target_audience" | "tone_of_voice" | "usps">;

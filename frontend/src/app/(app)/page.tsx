@@ -88,13 +88,13 @@ export default async function DashboardPage() {
       </FadeIn>
 
       {/* Posts die online hadden moeten staan */}
-      {data.attention.length > 0 && (
+      {(data.attention ?? []).length > 0 && (
         <section role="alert" className="rounded-2xl border border-rose-300 bg-rose-50 p-5 text-rose-950 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-100">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
-            <TriangleAlert size={18} className="shrink-0" /> {t("attention.title", { count: data.attention.length })}
+            <TriangleAlert size={18} className="shrink-0" /> {t("attention.title", { count: (data.attention ?? []).length })}
           </h2>
           <ul className="mt-2 divide-y divide-rose-200 dark:divide-rose-900">
-            {data.attention.map((post) => (
+            {(data.attention ?? []).map((post) => (
               <li key={post.id}>
                 <Link href={`/posts/${post.id}`} className="group flex items-center gap-3 py-2.5">
                   <PlatformIcon platform={post.platform} size={24} />
@@ -208,13 +208,13 @@ export default async function DashboardPage() {
           </FadeIn>
 
           {/* Reacties van klanten */}
-          {data.feedback.length > 0 && (
+          {(data.feedback ?? []).length > 0 && (
             <section className={`${cardClass} p-5 sm:p-6`}>
               <h2 className="flex items-center gap-2 text-lg font-semibold">
                 <MessageSquare size={18} className="text-accent" /> {t("feedback.title")}
               </h2>
               <ul className="mt-3 divide-y divide-line">
-                {data.feedback.map((f) => (
+                {(data.feedback ?? []).map((f) => (
                   <li key={f.id}>
                     <Link href={`/posts/${f.post_id}`} className="group flex gap-3 py-2.5">
                       <PlatformIcon platform={f.platform} size={24} />
